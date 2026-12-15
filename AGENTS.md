@@ -32,7 +32,7 @@ python/gui/mods/mod_caphhh_current_acc_and_aim_time.py   # 唯一源码，约 20
 | `tests/` | stdlib `unittest` 测试（2 文件，15 用例） |
 | `resources/out/mods/configs/RealtimeDispersion&AimTimeRemaining/config.json` | 默认配置；`--ingame` 复制到游戏目录 |
 | `resources/in/` | 可选内嵌资源（GUIFlash SWF），仅 `packaging.bundle_guiflash=true` 时打入 |
-| `release/` | 版本化产物 + 4 个随发布 zip 分发的第三方 `.wotmod`（Git 跟踪） |
+| `release/` | 版本化产物 + 3 个随发布 zip 分发的第三方 `.wotmod`（Git 跟踪） |
 | `scripts/` | PowerShell 发布脚本 |
 | `tools/` | 本地工具（便携 Python 2.7、vendor 源码），被 `.gitignore` 忽略，不保证存在 |
 | `build/`、`temp/` | 构建输出/临时目录，已忽略 |
@@ -43,7 +43,7 @@ python/gui/mods/mod_caphhh_current_acc_and_aim_time.py   # 唯一源码，约 20
 
 ```powershell
 python build.py                 # 字节码构建（需 Python 2.7），产物在 release/
-python build.py --distribute    # 额外生成发布 zip（5 个 wotmod）
+python build.py --distribute    # 额外生成发布 zip（4 个 wotmod）
 python build.py --source        # 无 Python 2.7 时仅打包 .py
 python build.py --ingame        # 部署到游戏目录（WOT_FOLDER / build.json game.folder）
 python -m unittest discover -s tests -v   # 测试（Python 3）

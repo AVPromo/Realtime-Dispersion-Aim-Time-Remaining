@@ -14,9 +14,8 @@
         "github_release_bundle": true,
         "distribute_bundle_extra_wotmods": [
             "release/gambiter.guiflash_0.6.7.wotmod",
-            "release/izeberg.modssettingsapi_1.7.1.wotmod",
-            "release/me.poliroid.modslistapi_1.8.0.wotmod",
-            "release/net.openwg.gameface_1.2.2.wotmod"
+            "release/net.openwg.gameface_1.2.2.wotmod",
+            "release/aslain.modmenu_2.1.22.wotmod"
         ],
         "distribute_resources_zip": false
     },

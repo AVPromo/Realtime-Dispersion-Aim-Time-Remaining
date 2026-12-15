@@ -22,7 +22,7 @@
 
 `WorldOfTanks/mods/<游戏版本号>/`
 
-如果已安装整合包，请在解压前检查已有依赖。每个依赖只保留一份，已有较新版本时请保留新版。`poliroid.modslistapi` 和 `me.poliroid.modslistapi` 可能是同一个模组的不同文件名。
+发布 ZIP 内包含 4 个 `.wotmod` 文件：本模组、**GUIFlash**、**OpenWG Gameface** 和 **Aslain Mod Menu**。如果已安装整合包，请在解压前检查已有依赖——每个依赖只保留一份，已有较新版本时请保留新版，并移除同名旧版文件（例如旧版 `aslain.modmenu_*.wotmod`）。
 
 ### 从源码构建
 
@@ -44,7 +44,7 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 
 设置项、提示文字、模组列表描述和秒数单位跟随游戏语言，中文环境下秒数单位保持 `s`。支持简体中文、繁体中文、英语、俄语、乌克兰语、捷克语、法语、波兰语、德语和西班牙语，其他语言回退到英语。
 
-已安装 [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases) 时，在车库打开 **Mod Menu**，选择 **Realtime Dispersion & Aim Time Remaining** 即可调整设置。两套菜单同时安装时优先使用 Aslain。Aslain 为可选组件，需要 OpenWG Gameface 1.1.6 或更高版本。安装包已包含 Gameface 和原版 ModsSettingsAPI。没有可用菜单时，可在退出游戏后编辑 `config.json`。
+在车库打开 **Mod Menu**（随包提供 [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases) 与 OpenWG Gameface），选择 **Realtime Dispersion & Aim Time Remaining** 即可在游戏内调整设置。发布安装包不再内置旧版 **ModsSettingsAPI** 和 **Mods List**；如果你仅安装主 `.wotmod` 并配合整合包原有的旧菜单使用，模组仍会自动兼容回退。没有可用菜单时，可在退出游戏后编辑 `config.json`。
 
 ![模组的 ModSettingsAPI 设置面板](assets/interface%201.png)
 
@@ -65,6 +65,7 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 
 ### 1.3.0
 
+- **发布安装包内置 Aslain Mod Menu。** 发布 ZIP 现包含 4 个 `.wotmod` 文件：本模组、GUIFlash 0.6.7、OpenWG Gameface 1.2.2 与 **Aslain Mod Menu 2.1.22**。移除了旧版 `izeberg.modssettingsapi` 和 `me.poliroid.modslistapi` 以避免重复菜单冗余，但源码仍保留对旧菜单的自动回退兼容。
 - **修复特殊机制车辆的剩余缩圈时间计算。** 移除容易失真的除法反推静止理想散布逻辑，改为直接按引擎公式从当前模式车辆描述符（`__getDetailedVehicleDescriptor()`）、`dispersionInfo[0]` 与 `DualAccuracy.getCurrentDualAccuracyFactor()` 计算静止最小散布。
 - **修复双精度/火炮冷却车辆无法归零的问题。** 剩余缩圈时间仅使用主圈散布（`result[0]`），不再混入双精度第二圈散布（`result[2]`），在未冷却与冷却完成状态之间平滑过渡。
 - **改进机炮、攻城模式及 WG/Lesta 客户端兼容性。** 正确处理攻城模式切换、机炮连射扩圈与动态瞄准加成，并优先使用 `updateTargetingInfo` 传入的 `aimingTime` 参数及自动识别 WG（`dispersionInfo[5]`）/ Lesta（`dispersionInfo[4]`）槽位布局。
@@ -134,10 +135,11 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 
 感谢以下项目的作者与维护者：
 
-- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — 在战斗中渲染 HUD 文字
-- **[ModsSettingsAPI](https://github.com/izeberg/modssettingsapi)** — WoT 模组游戏内设置框架
-- **[Mods List](https://gitlab.com/wot-public-mods/mods-list)** — 公共模组栈的 ModsList API 入口
-- **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — Mods List 使用的 Gameface UI 层
+- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — 在战斗中渲染 HUD 文字（随包提供）
+- **[Aslain Mod Menu](https://github.com/Aslain/modmenu)** — 基于 Gameface 的游戏内模组设置窗口与模组列表（随包提供）
+- **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — Aslain Mod Menu 所需的 Gameface UI 加载器（随包提供）
+- **[ModsSettingsAPI](https://github.com/izeberg/modssettingsapi)** — 可选的旧版游戏内设置框架（回退兼容）
+- **[Mods List](https://gitlab.com/wot-public-mods/mods-list)** — 可选的旧版 ModsList API 入口（回退兼容）
 - **[true-server-reticle](https://github.com/Archie-osu/true-server-reticle)** — 实时散布与缩圈时间实现参考
 - **[wot-src](https://github.com/izeberg/wot-src)** — 客户端反编译参考（EU 分支）
 
