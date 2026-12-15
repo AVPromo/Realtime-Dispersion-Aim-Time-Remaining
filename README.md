@@ -59,6 +59,15 @@ Every key below is also editable in-game through **ModSettingsAPI**:
 
 ## Changelog
 
+### 1.2.0
+
+- **Fixed accidental HUD movement when using the minimap.** A slight mouse movement during a **Ctrl + click** on the minimap could shift the HUD. A drag now starts only when you press the left mouse button over the HUD text. Dragging from the minimap across the text leaves it in place.
+- **Added a HUD position lock.** Use **Ctrl + left drag** to position the text separately in arcade and sniper modes, then select **Disable mouse dragging** in the mod settings to lock both positions. The values keep updating while locked. The lock is off by default. You can also enable it by setting `disable_dragging` to `true` in the configuration file.
+- **The interface now supports 10 languages.** Settings, tooltips, the mod list description and the seconds suffix follow the game client’s language. This release adds Simplified Chinese, Traditional Chinese, Russian, Ukrainian, Czech, French, Polish, German and Spanish. Other languages use English.
+- **Simplified the on/off controls.** Use the built-in ModSettingsAPI switch to show or hide the HUD. The duplicate checkbox is gone. Upgrading preserves your previous on/off setting and both HUD positions without a configuration reset.
+
+Thank you to [@AVPromo](https://github.com/AVPromo) for contributing seven translations and proposing the HUD position lock and the single on/off switch in [PR #2](https://github.com/Caph-dev/Realtime-Dispersion-Aim-Time-Remaining/pull/2).
+
 ### 1.1.5
 
 - Fix WoT `2.4.0.0` compatibility: the client changed `AvatarInputHandler.handleMouseEvent(dx, dy, dz)` into `handleMouseEvent(event)`, which made the mod's hook raise before forwarding the call and left the mouse unable to steer the vehicle or camera in battle.
