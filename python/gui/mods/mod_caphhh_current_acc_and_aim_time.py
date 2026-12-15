@@ -58,11 +58,21 @@ except ImportError:
         import traceback
         traceback.print_exc()
 
+
+def _legacy_settings_api():
+    try:
+        from gui.modsSettingsApi import g_modsSettingsApi, templates
+        return g_modsSettingsApi, templates
+    except ImportError:
+        return None, None
+
+
 try:
-    from gui.modsSettingsApi import g_modsSettingsApi, templates
+    from gui.aslainMenu import g_modsSettingsApi, templates
+    _using_aslain = True
 except ImportError:
-    g_modsSettingsApi = None
-    templates = None
+    g_modsSettingsApi, templates = _legacy_settings_api()
+    _using_aslain = False
 
 # WoT's UI APIs use UTF-8 strings on Python 2.7.
 _LOCALIZATION = {
@@ -567,7 +577,7 @@ def _drag_debug_log(message, force=False):
 
 MOD_ID = 'caphhh.realtimeDispersionAimTimeRemaining'
 MOD_NAME = 'Realtime Dispersion & Aim Time Remaining'
-MOD_VERSION = '1.2.0'
+MOD_VERSION = '1.2.1'
 CONFIG_FOLDER_NAME = 'RealtimeDispersion&AimTimeRemaining'
 CONFIG_RELATIVE_PATH = os.path.join('mods', 'configs', CONFIG_FOLDER_NAME, 'config.json')
 LEGACY_CONFIG_RELATIVE_PATHS = (
@@ -2074,12 +2084,19 @@ def build_settings_template():
 
     filtered_controls = [control for control in controls if control is not None]
     mid = (len(filtered_controls) + 1) // 2
-    return {
+    template = {
         'modDisplayName': MOD_NAME,
         'enabled': SETTINGS['enabled'],
         'column1': filtered_controls[:mid],
         'column2': filtered_controls[mid:],
     }
+    if _using_aslain:
+        template.update(
+            modAuthor='Caph-dev',
+            modVersion=MOD_VERSION,
+            modUrl='https://github.com/Caph-dev/Realtime-Dispersion-Aim-Time-Remaining',
+        )
+    return template
 
 
 def _resolve_font_name(new_settings):
@@ -2141,8 +2158,27 @@ def on_settings_changed(linkage, new_settings):
 
 
 def register_mod_settings():
-    global SETTINGS
-    global SETTINGS_TEMPLATE
+    global SETTINGS_TEMPLATE, g_modsSettingsApi, templates, _using_aslain
+    if _using_aslain:
+        try:
+            can_open = getattr(g_modsSettingsApi, 'canOpenWindow', None)
+            if can_open is None or can_open():
+                SETTINGS_TEMPLATE = build_settings_template()
+                saved_settings = g_modsSettingsApi.setModTemplate(MOD_ID, SETTINGS_TEMPLATE, on_settings_changed)
+                if saved_settings:
+                    on_settings_changed(MOD_ID, saved_settings)
+                log('Aslain Mod Menu registered.')
+                return
+        except Exception:
+            LOG_CURRENT_EXCEPTION()
+
+        # Aslain can also own the compatibility import. Do not retry the same provider.
+        native_api = g_modsSettingsApi
+        g_modsSettingsApi, templates = _legacy_settings_api()
+        _using_aslain = False
+        if g_modsSettingsApi is native_api:
+            g_modsSettingsApi, templates = None, None
+
     if g_modsSettingsApi is None or templates is None:
         return
 
@@ -2153,11 +2189,7 @@ def register_mod_settings():
         saved_settings = None
 
     if saved_settings:
-        patched_settings = copy.deepcopy(SETTINGS)
-        patched_settings.update(_without_position_settings(normalize_settings_payload(saved_settings)))
-        SETTINGS = sanitize_settings(patched_settings)
-        save_config()
-        apply_runtime_settings()
+        on_settings_changed(MOD_ID, saved_settings)
         try:
             g_modsSettingsApi.registerCallback(MOD_ID, on_settings_changed)
         except Exception:
@@ -2168,11 +2200,7 @@ def register_mod_settings():
     try:
         api_settings = g_modsSettingsApi.setModTemplate(MOD_ID, SETTINGS_TEMPLATE, on_settings_changed)
         if api_settings:
-            patched_settings = copy.deepcopy(SETTINGS)
-            patched_settings.update(_without_position_settings(normalize_settings_payload(api_settings)))
-            SETTINGS = sanitize_settings(patched_settings)
-            save_config()
-            apply_runtime_settings()
+            on_settings_changed(MOD_ID, api_settings)
         log('ModSettingsAPI template registered.')
     except Exception:
         LOG_CURRENT_EXCEPTION()
@@ -2239,7 +2267,9 @@ def init():
     install_hooks()
     _HUD_DRAG.install()
     register_mod_settings()
-    register_mods_list()
+    # Aslain lists the template itself. The Mods List callback opens the legacy window.
+    if not _using_aslain and g_modsSettingsApi is not None:
+        register_mods_list()
     apply_runtime_settings()
     log('Loaded successfully.')
 

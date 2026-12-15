@@ -8,7 +8,7 @@
 
 ## 简介
 
-《坦克世界》客户端模组，在准星附近显示**实时火炮散布**与**剩余缩圈时间（秒）**。可选 **ModSettingsAPI**。
+《坦克世界》客户端模组，在准星附近显示**实时火炮散布**与**剩余缩圈时间（秒）**。支持 **Aslain Mod Menu** 和 **ModsSettingsAPI**。
 
 ![战斗中准星旁显示的散布与剩余缩圈时间](assets/cover_v2.png)
 
@@ -44,13 +44,13 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 
 设置项、提示文字、模组列表描述和秒数单位跟随游戏语言。支持简体中文、繁体中文、英语、俄语、乌克兰语、捷克语、法语、波兰语、德语和西班牙语，其他语言回退到英语。
 
-下表中的每一项也可以在游戏内通过 **ModSettingsAPI** 直接修改：
+已安装 [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases) 时，在车库打开 **Mod Menu**，选择 **Realtime Dispersion & Aim Time Remaining** 即可调整设置。两套菜单同时安装时优先使用 Aslain。Aslain 为可选组件，需要 OpenWG Gameface 1.1.6 或更高版本。安装包已包含 Gameface 和原版 ModsSettingsAPI。没有可用菜单时，可在退出游戏后编辑 `config.json`。
 
 ![模组的 ModSettingsAPI 设置面板](assets/interface%201.png)
 
 | 键 | 类型 | 说明 |
 |----|------|------|
-| `enabled` | bool | 通过 ModSettingsAPI 内置总开关显示或隐藏 HUD。 |
+| `enabled` | bool | 通过设置面板内置总开关显示或隐藏 HUD。 |
 | `disable_dragging` | bool | 锁定 HUD 位置，文字仍正常显示。默认为 `false`。 |
 | `show_dispersion` | bool | 是否显示「当前散布/精度」一行。 |
 | `show_aim_time` | bool | 是否显示「剩余缩圈时间」一行。 |
@@ -62,6 +62,12 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 | `color` | `[R,G,B,A]` | 文字颜色，RGBA 各 0–255。 |
 
 ## 更新记录
+
+### 1.2.1
+
+- **原生支持 Aslain Mod Menu。** 两套菜单同时安装时，请在 Aslain 面板调整 HUD 设置。面板提供作者、版本和项目链接。Aslain 不可用时，仍可使用原版 ModsSettingsAPI 和 Mods List。没有设置菜单也可以通过 `config.json` 使用 HUD。
+- **面向 WoT 2.4.2.1 更新安装包。** 随包提供 GUIFlash 0.6.7、ModsSettingsAPI 1.7.1、Mods List 1.8.0 和 OpenWG Gameface 1.2.2。Aslain Mod Menu 按需单独安装。
+- **从 1.2.0 升级。** 请保留 `config.json`，切换菜单后街机和狙击模式下的 HUD 位置会继续沿用。移除主插件的旧版 `.wotmod`，各共享依赖只保留一份。
 
 ### 1.2.0
 

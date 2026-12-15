@@ -6,7 +6,7 @@
 
 ## Description
 
-A World of Tanks client mod that shows **realtime gun dispersion** and **aim time remaining** (seconds) near the crosshair. Optional **ModSettingsAPI** integration.
+A World of Tanks client mod that shows **realtime gun dispersion** and **aim time remaining** (seconds) near the crosshair. Supports **Aslain Mod Menu** and **ModsSettingsAPI**.
 
 ![Dispersion and remaining aim time shown next to the crosshair in battle](assets/cover_v2.png)
 
@@ -42,13 +42,13 @@ The HUD starts at the center of the screen. Hold **Ctrl** and drag the text with
 
 Settings, tooltips, the mod list description and the seconds suffix follow the game language. Supported languages are English, Simplified Chinese, Traditional Chinese, Russian, Ukrainian, Czech, French, Polish, German and Spanish. Other languages use English.
 
-Every key below is also editable in-game through **ModSettingsAPI**:
+If you have [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases), open **Mod Menu** in the garage and select **Realtime Dispersion & Aim Time Remaining**. The mod uses this panel even when ModsSettingsAPI is also installed. Aslain is optional and requires OpenWG Gameface 1.1.6 or later. The ZIP includes Gameface and the original ModsSettingsAPI. If neither menu is available, edit `config.json` while the game is closed.
 
 ![The mod's ModSettingsAPI panel with all available options](assets/interface%201.png)
 
 | Key | Type | Description |
 |-----|------|-------------|
-| `enabled` | bool | The built-in ModSettingsAPI switch shows or hides the HUD. |
+| `enabled` | bool | The settings panel’s built-in switch shows or hides the HUD. |
 | `disable_dragging` | bool | Lock the HUD position without hiding it. Defaults to `false`. |
 | `show_dispersion` | bool | Show the line with current dispersion / accuracy value. |
 | `show_aim_time` | bool | Show the line with remaining aim time (seconds). |
@@ -60,6 +60,12 @@ Every key below is also editable in-game through **ModSettingsAPI**:
 | `color` | `[R,G,B,A]` | Text color, each channel 0–255. |
 
 ## Changelog
+
+### 1.2.1
+
+- **Native Aslain Mod Menu support.** When both menus are installed, use Aslain’s panel to change the HUD settings. It shows the mod author, version and project link. If Aslain is unavailable, the original ModsSettingsAPI and Mods List integration remains available. The HUD still works with `config.json` alone.
+- **Updated the bundle for WoT 2.4.2.1.** Includes GUIFlash 0.6.7, ModsSettingsAPI 1.7.1, Mods List 1.8.0 and OpenWG Gameface 1.2.2. Aslain Mod Menu is optional and distributed separately.
+- **Upgrading from 1.2.0.** Keep your `config.json`. Switching menus preserves the arcade and sniper HUD positions. Remove the older main `.wotmod` and keep only one copy of each shared dependency.
 
 ### 1.2.0
 
