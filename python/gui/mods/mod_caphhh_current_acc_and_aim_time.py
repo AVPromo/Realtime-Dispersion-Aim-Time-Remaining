@@ -1100,6 +1100,7 @@ class _HudDragController(object):
 
     def __init__(self):
         self._dragging = False
+        self._left_down = False
         self._keys_registered = False
         self._drag_start_px = None
         self._drag_start_py = None
@@ -1121,6 +1122,7 @@ class _HudDragController(object):
             pass
 
     def uninstall(self):
+        self._left_down = False
         self.end_drag(save=True)
         if not self._keys_registered:
             return
@@ -1156,8 +1158,19 @@ class _HudDragController(object):
     def _is_left_pressed(self):
         return self._is_key_down(getattr(Keys, 'KEY_LEFTMOUSE', None))
 
-    def _begin_drag(self, mx, my, reason, dx, dy):
+    def _try_begin_drag(self, reason):
+        # Scaleform may own focus even when the cursor is inside the battle window.
+        try:
+            cursor = GUI.mcursor()
+            if not cursor.inWindow:
+                return
+            mx, my = cursor.position
+        except Exception:
+            return
         px, py = self._cursor_to_screen_pixels(mx, my)
+        if not RENDERER.is_point_over_hud(px, py):
+            _drag_debug_log('%s miss: raw=(%.2f, %.2f) px=(%.1f, %.1f)' % (reason, mx, my, px, py))
+            return
         self._drag_start_px = px
         self._drag_start_py = py
         self._drag_offset_x_key, self._drag_offset_y_key = _get_active_offset_keys()
@@ -1173,8 +1186,8 @@ class _HudDragController(object):
         )
         self._dragging = True
         _drag_debug_log(
-            'drag start by %s raw=(%.2f, %.2f) px=(%.1f, %.1f) dx=%.3f dy=%.3f mode_keys=(%s,%s) start_offset=(%.4f,%.4f)' % (
-                reason, mx, my, px, py, dx, dy,
+            'drag start by %s raw=(%.2f, %.2f) px=(%.1f, %.1f) mode_keys=(%s,%s) start_offset=(%.4f,%.4f)' % (
+                reason, mx, my, px, py,
                 self._drag_offset_x_key, self._drag_offset_y_key,
                 self._drag_start_offset_x, self._drag_start_offset_y
             ),
@@ -1206,38 +1219,19 @@ class _HudDragController(object):
         return fx, fy
 
     def _on_key_down(self, event):
-        if not SETTINGS.get('enabled', True):
+        if self._left_down or not self._is_left_mouse(event):
             return
-        if not event.isCtrlDown():
-            return
-        if not self._is_left_mouse(event):
-            return
-        try:
-            cursor = GUI.mcursor()
-        except Exception:
-            return
-        # Do not require inFocus: with Gambiter/Scaleform the cursor is often "out of focus" for the
-        # main GUI while the battle view still receives mouse — DistanceMarker used inFocus too, but
-        # that blocks drag start on many setups. inWindow is enough.
-        if not cursor.inWindow:
-            return
-        try:
-            mx, my = cursor.position
-        except Exception:
-            return
-        px, py = self._cursor_to_screen_pixels(mx, my)
-        if not RENDERER.is_point_over_hud(px, py):
-            _drag_debug_log('keydown miss: ctrl=1 lmb=1 raw=(%.2f, %.2f) px=(%.1f, %.1f)' % (mx, my, px, py))
-            return
-        self._begin_drag(mx, my, 'keydown(hit)', 0.0, 0.0)
+        # A miss consumes this press too, even if the pointer later crosses the HUD.
+        self._left_down = True
+        if SETTINGS.get('enabled', True) and event.isCtrlDown():
+            self._try_begin_drag('keydown')
 
     def _on_key_up(self, event):
-        if not self._dragging:
-            return
-        # Stop dragging either on left mouse release or when CTRL is no longer held.
         if self._is_left_mouse(event):
-            _drag_debug_log('drag end by keyup(lmb)', force=True)
+            self._left_down = False
             self.end_drag(save=True)
+            return
+        if not self._dragging:
             return
         try:
             if not event.isCtrlDown():
@@ -1270,9 +1264,18 @@ class _HudDragController(object):
         self._drag_start_py = None
 
     def on_mouse_delta(self, dx, dy):
-        if not SETTINGS.get('enabled', True):
+        if not self._is_left_pressed():
+            self._left_down = False
+            if self._dragging:
+                self.end_drag(save=True)
             return
-        if BigWorld is None:
+        # Some clients omit onKeyDown. Only the first observed sample can start a drag.
+        if not self._left_down:
+            self._left_down = True
+            if SETTINGS.get('enabled', True) and self._is_ctrl_pressed():
+                self._try_begin_drag('delta')
+            return
+        if not self._dragging or not SETTINGS.get('enabled', True):
             return
         try:
             cursor = GUI.mcursor()
@@ -1281,31 +1284,6 @@ class _HudDragController(object):
             return
         if not cursor.inWindow:
             _drag_debug_log('delta skipped: cursor not in window')
-            return
-
-        # Fallback path: some clients don't dispatch left-mouse onKeyDown to InputHandler.
-        # In such case we bootstrap drag from continuous mouse delta while Ctrl+LMB is pressed.
-        if not self._dragging:
-            if not self._is_ctrl_pressed() or not self._is_left_pressed():
-                return
-            try:
-                mx, my = cursor.position
-            except Exception:
-                _drag_debug_log('delta skipped: cursor.position unavailable')
-                return
-            px, py = self._cursor_to_screen_pixels(mx, my)
-            if RENDERER.is_point_over_hud(px, py):
-                self._begin_drag(mx, my, 'delta(hit)', dx, dy)
-            else:
-                # Compatibility fallback: in some clients cursor/HUD coordinate spaces drift slightly,
-                # making hit-test unreliable. When Ctrl+LMB is physically held and we already receive
-                # battle mouse deltas, allow drag start anyway.
-                self._begin_drag(mx, my, 'delta(fallback-no-hit)', dx, dy)
-
-        # Keep drag only while left mouse is physically held.
-        if not self._is_left_pressed():
-            _drag_debug_log('drag end by physical lmb up', force=True)
-            self.end_drag(save=True)
             return
 
         try:

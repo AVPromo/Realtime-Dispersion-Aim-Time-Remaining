@@ -2,6 +2,7 @@ import importlib.util
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 
 REPO_ROOT = os.path.dirname(os.path.dirname(__file__))
@@ -183,6 +184,71 @@ class PositionPersistenceTests(unittest.TestCase):
         self.assertNotIn('offset_y_arcade', variable_names)
         self.assertNotIn('offset_x_sniper', variable_names)
         self.assertNotIn('offset_y_sniper', variable_names)
+
+
+class HudDragTests(unittest.TestCase):
+    def setUp(self):
+        self.module, temp_dir = load_mod_module()
+        self.addCleanup(temp_dir.cleanup)
+        self.drag = self.module._HUD_DRAG
+        self.cursor = SimpleNamespace(inWindow=True, position=(1750, 950))
+        self.module.GUI = SimpleNamespace(mcursor=lambda: self.cursor)
+        self.module.Keys = SimpleNamespace(KEY_LEFTMOUSE=1, KEY_LCONTROL=2)
+        self.pressed = {1, 2}
+        self.event = SimpleNamespace(key=1, isMouseButton=lambda: True, isCtrlDown=lambda: 2 in self.pressed)
+        self.module.BigWorld = SimpleNamespace(
+            screenWidth=lambda: 1920, screenHeight=lambda: 1080,
+            isKeyDown=self.pressed.__contains__, player=lambda: None,
+        )
+        self.module.RENDERER.update = lambda *args: None
+        self.saved = []
+        self.module.save_config = lambda: self.saved.append(self.module._get_active_offsets())
+
+    def move(self, x, y):
+        old_x, old_y = self.cursor.position
+        self.cursor.position = (x, y)
+        self.drag.on_mouse_delta(x - old_x, y - old_y)
+
+    def test_ctrl_minimap_click_with_jitter_does_not_save_or_move_hud(self):
+        self.drag._on_key_down(self.event)
+        self.move(1751, 949)
+        self.move(1752, 948)
+        self.drag._on_key_up(self.event)
+        self.assertEqual(self.module._get_active_offsets(), (0.0, 0.0))
+        self.assertEqual(self.saved, [])
+
+    def test_minimap_press_cannot_pick_up_hud_on_first_move_across_it(self):
+        self.drag._on_key_down(self.event)
+        self.move(960, 540)
+        self.move(1152, 648)
+        self.drag._on_key_up(self.event)
+        self.assertEqual(self.module._get_active_offsets(), (0.0, 0.0))
+        self.assertEqual(self.saved, [])
+
+    def test_missing_key_events_only_allow_first_sample_to_start_drag(self):
+        self.move(1751, 950)
+        self.move(960, 540)
+        self.move(1152, 648)
+        self.pressed.remove(1)
+        self.move(960, 540)
+        self.assertEqual(self.module._get_active_offsets(), (0.0, 0.0))
+        self.assertEqual(self.saved, [])
+
+        self.pressed.add(1)
+        self.move(961, 540)
+        self.move(1153, 648)
+        self.pressed.remove(1)
+        self.move(1154, 648)
+        self.assertEqual(self.saved, [(0.1, 0.1)])
+
+    def test_new_press_on_hud_after_minimap_click_saves_drag_outside_hud(self):
+        self.drag._on_key_down(self.event)
+        self.drag._on_key_up(self.event)
+        self.cursor.position = (0.0, 0.0)  # Clip-space center.
+        self.drag._on_key_down(self.event)
+        self.move(0.5, -0.5)
+        self.drag._on_key_up(self.event)
+        self.assertEqual(self.saved, [(0.25, 0.25)])
 
 
 class DestroyedVehicleHudTests(unittest.TestCase):
