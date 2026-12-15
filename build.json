@@ -6,17 +6,17 @@
     "game": {
         "force": false,
         "folder": "",
-        "version": "2.4.0.0"
+        "version": "2.4.2.1"
     },
     "packaging": {
         "bundle_guiflash": false,
         "ship_python_source": false,
         "github_release_bundle": true,
         "distribute_bundle_extra_wotmods": [
-            "release/gambiter.guiflash_0.6.3.wotmod",
-            "release/izeberg.modssettingsapi_1.7.0.wotmod",
-            "release/me.poliroid.modslistapi_1.7.8.wotmod",
-            "release/net.openwg.gameface_1.1.5.wotmod"
+            "release/gambiter.guiflash_0.6.7.wotmod",
+            "release/izeberg.modssettingsapi_1.7.1.wotmod",
+            "release/me.poliroid.modslistapi_1.8.0.wotmod",
+            "release/net.openwg.gameface_1.2.2.wotmod"
         ],
         "distribute_resources_zip": false
     },

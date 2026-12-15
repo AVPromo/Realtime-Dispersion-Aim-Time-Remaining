@@ -20,6 +20,8 @@ Copy **`release/caphhh.RealtimeDispersion&AimTimeRemaining-<version>.wotmod`** i
 
 `WorldOfTanks/mods/<game_version>/`
 
+If you use a mod pack, check the installed dependencies before copying files from the ZIP. Keep one copy of each dependency and retain any newer version. `poliroid.modslistapi` and `me.poliroid.modslistapi` can be the same mod under different filenames.
+
 ### Build from source
 
 Use **Python 2.7** (same major version as the game’s embedded Python). Set **`build.json` → `software.python`** or **`WOT_PYTHON27`**; optionally set **`game.version`** / **`WOT_VERSION`** for `--ingame`.
@@ -114,6 +116,7 @@ Thank you to [@AVPromo](https://github.com/AVPromo) for contributing seven trans
 
 Thanks to the authors and maintainers of these projects:
 
+- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — renders the HUD text in battle
 - **[ModsSettingsAPI](https://github.com/izeberg/modssettingsapi)** — in-game settings framework for WoT mods
 - **[Mods List](https://gitlab.com/wot-public-mods/mods-list)** — ModsList API hub for the public mod stack
 - **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — Gameface UI layer for Mods List

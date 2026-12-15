@@ -22,6 +22,8 @@
 
 `WorldOfTanks/mods/<游戏版本号>/`
 
+如果已安装整合包，请在解压前检查已有依赖。每个依赖只保留一份，已有较新版本时请保留新版。`poliroid.modslistapi` 和 `me.poliroid.modslistapi` 可能是同一个模组的不同文件名。
+
 ### 从源码构建
 
 使用与客户端一致的 **Python 2.7**。在 **`build.json` → `software.python`** 或环境变量 **`WOT_PYTHON27`** 中指定解释器；可选设置 **`game.version`** / **`WOT_VERSION`** 以配合 `--ingame`。
@@ -116,6 +118,7 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 
 感谢以下项目的作者与维护者：
 
+- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — 在战斗中渲染 HUD 文字
 - **[ModsSettingsAPI](https://github.com/izeberg/modssettingsapi)** — WoT 模组游戏内设置框架
 - **[Mods List](https://gitlab.com/wot-public-mods/mods-list)** — 公共模组栈的 ModsList API 入口
 - **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — Mods List 使用的 Gameface UI 层
