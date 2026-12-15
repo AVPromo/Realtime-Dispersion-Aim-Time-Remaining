@@ -115,7 +115,7 @@ _LOCALIZATION = {
         'text_alpha': '文字不透明度',
         'text_shadow': '显示文字阴影',
         'text_shadow_alpha': '阴影不透明度',
-        'sec_suffix': '秒',
+        'sec_suffix': 's',
         'mod_desc': '在准星附近实时显示当前散布和剩余缩圈时间。',
         'text_color_hex_tip': '设置文字的 RGB 颜色。不透明度可单独调整。',
         'text_alpha_tip': '0 表示完全透明，1 表示完全不透明。',
@@ -138,7 +138,7 @@ _LOCALIZATION = {
         'text_alpha': '文字不透明度',
         'text_shadow': '顯示文字陰影',
         'text_shadow_alpha': '陰影不透明度',
-        'sec_suffix': '秒',
+        'sec_suffix': 's',
         'mod_desc': '在準星附近即時顯示目前的擴散值和剩餘瞄準時間。',
         'text_color_hex_tip': '設定文字的 RGB 顏色。不透明度可單獨調整。',
         'text_alpha_tip': '0 表示完全透明，1 表示完全不透明。',
@@ -577,7 +577,7 @@ def _drag_debug_log(message, force=False):
 
 MOD_ID = 'caphhh.realtimeDispersionAimTimeRemaining'
 MOD_NAME = 'Realtime Dispersion & Aim Time Remaining'
-MOD_VERSION = '1.2.1'
+MOD_VERSION = '1.2.2'
 CONFIG_FOLDER_NAME = 'RealtimeDispersion&AimTimeRemaining'
 CONFIG_RELATIVE_PATH = os.path.join('mods', 'configs', CONFIG_FOLDER_NAME, 'config.json')
 LEGACY_CONFIG_RELATIVE_PATHS = (

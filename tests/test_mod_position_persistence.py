@@ -251,7 +251,7 @@ class LocalizationTests(unittest.TestCase):
                     self.assertIn(shadow, controls['text_shadow_alpha']['tooltip'])
                     module.GUI = SimpleNamespace(Text=lambda _: SimpleNamespace(), addRoot=lambda label: None)
                     module.RENDERER.update(0.1, 1.25)
-                    self.assertEqual(module.RENDERER._aim_time_label.text, '1.25秒')
+                    self.assertEqual(module.RENDERER._aim_time_label.text, '1.25s')
 
     def test_locked_hud_uses_localized_seconds_in_plain_text_and_flash(self):
         module = self.load_for_language('ru')

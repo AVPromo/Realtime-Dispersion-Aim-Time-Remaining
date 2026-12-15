@@ -40,7 +40,7 @@ File path: **`mods/configs/RealtimeDispersion&AimTimeRemaining/config.json`**
 
 The HUD starts at the center of the screen. Hold **Ctrl** and drag the text with the left mouse button to save a new position. Turn on **Disable mouse dragging** to lock both arcade and sniper positions.
 
-Settings, tooltips, the mod list description and the seconds suffix follow the game language. Supported languages are English, Simplified Chinese, Traditional Chinese, Russian, Ukrainian, Czech, French, Polish, German and Spanish. Other languages use English.
+Settings, tooltips, the mod list description and the seconds suffix follow the game language. The HUD uses `s` for seconds in Chinese. Supported languages are English, Simplified Chinese, Traditional Chinese, Russian, Ukrainian, Czech, French, Polish, German and Spanish. Other languages use English.
 
 If you have [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases), open **Mod Menu** in the garage and select **Realtime Dispersion & Aim Time Remaining**. The mod uses this panel even when ModsSettingsAPI is also installed. Aslain is optional and requires OpenWG Gameface 1.1.6 or later. The ZIP includes Gameface and the original ModsSettingsAPI. If neither menu is available, edit `config.json` while the game is closed.
 
@@ -60,6 +60,10 @@ If you have [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases), open 
 | `color` | `[R,G,B,A]` | Text color, each channel 0–255. |
 
 ## Changelog
+
+### 1.2.2
+
+- **Use `s` for seconds in Chinese.** Simplified and Traditional Chinese clients now display remaining aim time as `0.31s`, keeping the unit aligned with the digits. Other languages retain their own units, such as `сек` in Russian.
 
 ### 1.2.1
 
