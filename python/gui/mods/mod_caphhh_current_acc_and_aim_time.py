@@ -59,6 +59,32 @@ except ImportError:
         traceback.print_exc()
 
 
+def _import_dual_accuracy_getter():
+    try:
+        from items.vehicle_mechanics_types import VehicleMechanicKeys
+        from vehicles.mechanics.mechanic_helpers import getPlayerVehicleMechanicComponent
+        dual_acc_key = VehicleMechanicKeys.DUAL_ACCURACY
+        return lambda: getPlayerVehicleMechanicComponent(dual_acc_key)
+    except Exception:
+        pass
+    try:
+        from DualAccuracyBase import getPlayerVehicleDualAccuracy
+        if callable(getPlayerVehicleDualAccuracy):
+            return getPlayerVehicleDualAccuracy
+    except Exception:
+        pass
+    try:
+        from DualAccuracy import getPlayerVehicleDualAccuracy
+        if callable(getPlayerVehicleDualAccuracy):
+            return getPlayerVehicleDualAccuracy
+    except Exception:
+        pass
+    return None
+
+
+_GET_DUAL_ACCURACY = _import_dual_accuracy_getter()
+
+
 def _legacy_settings_api():
     try:
         from gui.modsSettingsApi import g_modsSettingsApi, templates
@@ -327,6 +353,18 @@ def _client_text():
 _TEXT = _client_text()
 
 
+def _caphhh_to_positive_float(value):
+    if value is None:
+        return None
+    try:
+        fv = float(value)
+        if fv > 0.0:
+            return fv
+    except Exception:
+        pass
+    return None
+
+
 def _caphhh_get_dispersion_info(avatar):
     """Read _PlayerAvatar__dispersionInfo (list of >= 1 element)."""
     if avatar is None:
@@ -340,36 +378,90 @@ def _caphhh_get_dispersion_info(avatar):
     return None
 
 
+def _caphhh_get_vehicle_descriptor(avatar):
+    """
+    Read the active vehicle descriptor matching Avatar.py's
+    __getDetailedVehicleDescriptor() so siege-mode state changes are reflected.
+    """
+    if avatar is None:
+        return None
+    for method_name in ('_PlayerAvatar__getDetailedVehicleDescriptor', 'getVehicleDescriptor'):
+        getter = getattr(avatar, method_name, None)
+        if callable(getter):
+            try:
+                descr = getter()
+                if descr is not None:
+                    return descr
+            except Exception:
+                pass
+    try:
+        return getattr(avatar, 'vehicleTypeDescriptor', None)
+    except Exception:
+        return None
+
+
+def _caphhh_get_dual_accuracy_factor():
+    getter = _GET_DUAL_ACCURACY
+    if not callable(getter):
+        return 1.0
+    try:
+        dual_accuracy = getter()
+        if dual_accuracy is None:
+            return 1.0
+        factor_getter = getattr(dual_accuracy, 'getCurrentDualAccuracyFactor', None)
+        if callable(factor_getter):
+            factor = _caphhh_to_positive_float(factor_getter())
+            if factor is not None:
+                return factor
+    except Exception:
+        pass
+    return 1.0
+
+
+def _caphhh_detect_aiming_time_index(di, aiming_time):
+    """
+    Detect whether __dispersionInfo stores aimingTime at index [5] (WG 2.4.x)
+    or index [4] (Lesta / older clients) when unambiguous.
+    """
+    if di is None or aiming_time is None:
+        return None
+    matches = []
+    for idx in (5, 4):
+        if len(di) > idx:
+            val = _caphhh_to_positive_float(di[idx])
+            if val is not None and abs(val - aiming_time) <= 1e-6:
+                matches.append(idx)
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
 def _caphhh_resolve_aiming_time_seconds(avatar):
     """
-    aimingTime from __dispersionInfo. Try index [5] first (EU Avatar.py structure:
-    [mult, turretRot, move, rot, afterShot, aimingTime]), then [4] (wotstat / some
-    clients pack it differently). Fallback to gun descriptor.
+    Fallback aimingTime lookup from __dispersionInfo or gun descriptor.
+    WG 2.4.x packs aimingTime at index [5] (afterShot at [4]);
+    Lesta / older clients pack aimingTime at index [4] (afterShot at [5]).
     """
     di = _caphhh_get_dispersion_info(avatar)
     if di is not None:
-        for idx in (5, 4):
-            try:
-                if len(di) > idx:
-                    v = float(di[idx])
-                    if v > 0.0:
-                        return v
-            except Exception:
-                pass
+        detected_idx = AIMING_RUNTIME.get('aiming_time_index')
+        indices = (detected_idx,) if detected_idx in (4, 5) else (5, 4)
+        for idx in indices:
+            if len(di) > idx:
+                v = _caphhh_to_positive_float(di[idx])
+                if v is not None:
+                    return v
 
-    descr = getattr(avatar, 'vehicleTypeDescriptor', None)
+    descr = _caphhh_get_vehicle_descriptor(avatar)
     if descr is not None:
         try:
             gun = getattr(descr, 'gun', None)
             if gun is not None:
                 for key in ('aimingTime', 'aimTime'):
-                    v = getattr(gun, key, None)
-                    if v is None:
-                        v = _caphhh_get_value(gun, key)
-                    if v is not None:
-                        fv = float(v)
-                        if fv > 0.0:
-                            return fv
+                    v = _caphhh_get_value(gun, key)
+                    fv = _caphhh_to_positive_float(v)
+                    if fv is not None:
+                        return fv
         except Exception:
             pass
     return 0.0
@@ -377,39 +469,36 @@ def _caphhh_resolve_aiming_time_seconds(avatar):
 
 def _caphhh_ideal_dispersion(avatar):
     """
-    Stationary ideal dispersion angle (wotstat-style):
-      vehicleTypeDescriptor.gun.shotDispersionAngle * dispersionInfo[0]
-    dispersionInfo[0] is shotDispMultiplierFactor from updateTargetingInfo.
+    Stationary ideal dispersion angle matching Avatar.py:
+      detailedDescriptor.gun.shotDispersionAngle * dispersionInfo[0] * currentDualAccuracyFactor
     """
     if avatar is None:
         return None
     try:
-        descr = getattr(avatar, 'vehicleTypeDescriptor', None)
+        descr = _caphhh_get_vehicle_descriptor(avatar)
         if descr is None:
             return None
         gun = getattr(descr, 'gun', None)
         if gun is None:
             return None
-        base = _caphhh_get_value(gun, 'shotDispersionAngle')
+        base = _caphhh_to_positive_float(_caphhh_get_value(gun, 'shotDispersionAngle'))
         if base is None:
-            return None
-        base = float(base)
-        if base <= 0.0:
             return None
     except Exception:
         return None
 
+    mult = None
     di = _caphhh_get_dispersion_info(avatar)
-    if di is None:
-        return base
+    if di is not None and len(di) > 0:
+        mult = _caphhh_to_positive_float(di[0])
+    if mult is None:
+        vehicle_id = getattr(avatar, 'playerVehicleID', None)
+        if AIMING_RUNTIME.get('vehicle_id') == vehicle_id:
+            mult = _caphhh_to_positive_float(AIMING_RUNTIME.get('mult_factor'))
+    if mult is None:
+        mult = 1.0
 
-    try:
-        mult = float(di[0])
-        if mult > 0.0:
-            return base * mult
-    except Exception:
-        pass
-    return base
+    return base * mult * _caphhh_get_dual_accuracy_factor()
 
 
 def _caphhh_get_value(obj, key):
@@ -425,88 +514,17 @@ def _caphhh_get_value(obj, key):
         return None
 
 
-def _caphhh_get_additive_dispersion_factor(descr):
-    try:
-        misc = getattr(descr, 'miscAttrs', None)
-        if misc is None:
-            return 1.0
-        value = _caphhh_get_value(misc, 'additiveShotDispersionFactor')
-        if value is None:
-            return 1.0
-        value = float(value)
-        if value > 0.0:
-            return value
-    except Exception:
-        pass
-    return 1.0
-
-
-def _caphhh_get_stationary_ideal_from_result(avatar, dispersion_result, turret_rotation_speed, with_shot):
-    """
-    Reconstruct stationary ideal angle without direct shotDispersionAngle access.
-    Avatar.py formula:
-      idealFactor = mult * sqrt(1 + additiveSqr)
-      result[1] = shotDispersionAngle * idealFactor
-    therefore:
-      stationaryIdeal = result[1] / sqrt(1 + additiveSqr)
-    """
-    di = _caphhh_get_dispersion_info(avatar)
-    if di is None or len(di) < 5 or dispersion_result is None:
-        return None
-    try:
-        current_ideal = float(dispersion_result[1])
-        if current_ideal <= 0.0:
-            return None
-
-        vehicle_speed, vehicle_rspeed = avatar.getOwnVehicleSpeeds(True)
-        vehicle_movement_factor = float(vehicle_speed) * float(di[2])
-        vehicle_movement_factor *= vehicle_movement_factor
-
-        vehicle_rotation_factor = float(vehicle_rspeed) * float(di[3])
-        vehicle_rotation_factor *= vehicle_rotation_factor
-
-        turret_rotation_factor = float(turret_rotation_speed) * float(di[1])
-        turret_rotation_factor *= turret_rotation_factor
-
-        shot_factor = 0.0
-        if with_shot:
-            try:
-                shot_factor = float(di[4])
-            except Exception:
-                shot_factor = 0.0
-        shot_factor *= shot_factor
-
-        additive_sqr = vehicle_movement_factor + vehicle_rotation_factor + turret_rotation_factor + shot_factor
-        descr = getattr(avatar, 'vehicleTypeDescriptor', None)
-        additive_factor = _caphhh_get_additive_dispersion_factor(descr)
-        additive_sqr *= additive_factor * additive_factor
-
-        ratio = math.sqrt(1.0 + additive_sqr)
-        if ratio <= 0.0:
-            return None
-        return current_ideal / ratio
-    except Exception:
-        return None
-
-
-def _caphhh_compute_aim_time(aiming_time, current_angles, ideal_angle):
-    """time = aimingTime * ln(current / ideal) for each current angle; return max."""
+def _caphhh_compute_aim_time(aiming_time, current_angle, ideal_angle):
+    """Exact inverse of Avatar.py exponential decay: aimingTime * ln(current / ideal)."""
     if aiming_time <= 0.0 or ideal_angle is None or ideal_angle <= 1e-12:
         return 0.0
-    best = 0.0
-    for ca in current_angles:
-        try:
-            cur = float(ca)
-        except Exception:
-            continue
-        if cur <= 0.0:
-            continue
-        if cur <= ideal_angle * 1.000000001:
-            continue
-        ratio = cur / ideal_angle
-        if ratio > 1.0:
-            best = max(best, aiming_time * math.log(ratio))
-    return max(best, 0.0)
+    try:
+        cur = float(current_angle)
+    except Exception:
+        return 0.0
+    if cur <= ideal_angle * 1.000000001:
+        return 0.0
+    return max(aiming_time * math.log(cur / ideal_angle), 0.0)
 
 
 def reset_floor_tracker():
@@ -516,7 +534,9 @@ def reset_floor_tracker():
 AIMING_RUNTIME = {
     'vehicle_id': None,
     'ideal_dispersion': None,
+    'mult_factor': None,
     'aiming_time': 0.0,
+    'aiming_time_index': None,
 }
 _AIMING_DEBUG_LAST_TIME = -9999.0
 _DRAG_DEBUG_LAST_TIME = -9999.0
@@ -543,7 +563,9 @@ def _reset_aiming_runtime():
     global _last_display_update_time
     AIMING_RUNTIME['vehicle_id'] = None
     AIMING_RUNTIME['ideal_dispersion'] = None
+    AIMING_RUNTIME['mult_factor'] = None
     AIMING_RUNTIME['aiming_time'] = 0.0
+    AIMING_RUNTIME['aiming_time_index'] = None
     _last_display_update_time = None
 
 
@@ -577,7 +599,7 @@ def _drag_debug_log(message, force=False):
 
 MOD_ID = 'caphhh.realtimeDispersionAimTimeRemaining'
 MOD_NAME = 'Realtime Dispersion & Aim Time Remaining'
-MOD_VERSION = '1.2.2'
+MOD_VERSION = '1.3.0'
 CONFIG_FOLDER_NAME = 'RealtimeDispersion&AimTimeRemaining'
 CONFIG_RELATIVE_PATH = os.path.join('mods', 'configs', CONFIG_FOLDER_NAME, 'config.json')
 LEGACY_CONFIG_RELATIVE_PATHS = (
@@ -1680,44 +1702,41 @@ def _clear_own_vehicle_hud():
 
 def calculate_aim_time_remaining(avatar, dispersion_result, turret_rotation_speed, with_shot):
     """
-    Remaining aim time (wotstat-style, all inlined — no external module):
-      ideal = vehicleTypeDescriptor.gun.shotDispersionAngle * dispersionInfo[0]
-      time  = aimingTime * ln(current_dispersion_angle / ideal)
+    Remaining time to converge from current reticle dispersion (result[0]) to
+    stationary ideal dispersion:
+      ideal = detailedDescriptor.gun.shotDispersionAngle * dispersionInfo[0] * currentDualAccuracyFactor
+      time  = aimingTime * ln(result[0] / ideal)
     """
     if BigWorld is None or avatar is None or dispersion_result is None:
         return 0.0
 
     try:
+        if not hasattr(dispersion_result, '__len__') or len(dispersion_result) < 1:
+            return 0.0
+
         vehicle_id = getattr(avatar, 'playerVehicleID', None)
-        ideal = AIMING_RUNTIME['ideal_dispersion']
-        aiming_time = AIMING_RUNTIME['aiming_time']
-        if AIMING_RUNTIME['vehicle_id'] != vehicle_id or aiming_time <= 0.0:
+        same_vehicle = (AIMING_RUNTIME['vehicle_id'] == vehicle_id)
+        aiming_time = AIMING_RUNTIME['aiming_time'] if same_vehicle else 0.0
+        if aiming_time <= 0.0:
             aiming_time = _caphhh_resolve_aiming_time_seconds(avatar)
         if aiming_time <= 0.0:
             _aiming_debug_log('aiming_time<=0 di=%r runtime=%r' % (_caphhh_get_dispersion_info(avatar), AIMING_RUNTIME))
             return 0.0
 
-        ideal = _caphhh_get_stationary_ideal_from_result(avatar, dispersion_result, turret_rotation_speed, with_shot)
-        if ideal is None or ideal <= 0.0:
+        ideal = _caphhh_ideal_dispersion(avatar)
+        if (ideal is None or ideal <= 0.0) and same_vehicle:
             ideal = AIMING_RUNTIME['ideal_dispersion']
         if ideal is None or ideal <= 0.0:
             _aiming_debug_log('ideal<=0 di=%r runtime=%r' % (_caphhh_get_dispersion_info(avatar), AIMING_RUNTIME))
             return 0.0
 
-        r = dispersion_result
-        currents = [float(r[0])]
-        if len(r) > 3:
-            try:
-                currents.append(float(r[2]))
-            except Exception:
-                pass
-
-        aim_remaining = _caphhh_compute_aim_time(aiming_time, currents, ideal)
-        _aiming_debug_log('di=%r ideal=%r aiming_time=%r currents=%r remain=%r turret=%r with_shot=%r runtime=%r' % (
+        current_angle = float(dispersion_result[0])
+        aim_remaining = _caphhh_compute_aim_time(aiming_time, current_angle, ideal)
+        _aiming_debug_log('di=%r ideal=%r aiming_time=%r current=%r remain=%r turret=%r with_shot=%r runtime=%r' % (
             _caphhh_get_dispersion_info(avatar),
             ideal,
             aiming_time,
-            currents,
+            current_angle,
             aim_remaining,
             turret_rotation_speed,
             with_shot,
@@ -1794,11 +1813,18 @@ def hook_update_vehicle_health(original, self, *args, **kwargs):
 
 
 def hook_update_targeting_info(original, self, *args, **kwargs):
-    # Argument order per wot-src sources/res/scripts/client/Avatar.py:1378 (2.4.0.0):
-    # entityId, turretYaw, gunPitch, maxTurretRotationSpeed, maxGunRotationSpeed,
-    # shotDispMultiplierFactor, gunShotDispersionFactorsTurretRotation,
-    # chassisShotDispersionFactorsMovement, chassisShotDispersionFactorsRotation,
-    # gunShotDispersionFactorsAfterShot, aimingTime
+    # Argument order:
+    #   WG 2.4.x (wot-eu / wot-cn Avatar.py:1421):
+    #     entityId, turretYaw, gunPitch, maxTurretRotationSpeed, maxGunRotationSpeed,
+    #     shotDispMultiplierFactor, gunShotDispersionFactorsTurretRotation,
+    #     chassisShotDispersionFactorsMovement, chassisShotDispersionFactorsRotation,
+    #     gunShotDispersionFactorsAfterShot, aimingTime
+    #   Lesta (mt-ru Avatar.py:1347):
+    #     entityId, turretYaw, gunPitch, maxTurretRotationSpeed, maxGunRotationSpeed,
+    #     shotDispMultiplierFactor, gunShotDispersionFactorsAfterShot,
+    #     gunShotDispersionFactorsTurretRotation, chassisShotDispersionFactorsMovement,
+    #     chassisShotDispersionFactorsRotation, aimingTime
+    # In both clients, entityId is [0], shotDispMultiplierFactor is [5], aimingTime is [10].
     result = original(self, *args, **kwargs)
     try:
         entityId = _caphhh_positional(args, kwargs, 0, 'entityId')
@@ -1806,52 +1832,45 @@ def hook_update_targeting_info(original, self, *args, **kwargs):
         aimingTime = _caphhh_positional(args, kwargs, 10, 'aimingTime')
         if entityId != getattr(self, 'playerVehicleID', None):
             return result
+
         di = _caphhh_get_dispersion_info(self)
-        descr = getattr(self, 'vehicleTypeDescriptor', None)
+        atime = _caphhh_to_positive_float(aimingTime)
+        detected_idx = _caphhh_detect_aiming_time_index(di, atime)
+        if detected_idx is not None:
+            AIMING_RUNTIME['aiming_time_index'] = detected_idx
+
+        if atime is None and di is not None:
+            cached_idx = AIMING_RUNTIME.get('aiming_time_index')
+            indices = (detected_idx,) if detected_idx in (4, 5) else (
+                (cached_idx,) if cached_idx in (4, 5) else (5, 4)
+            )
+            for idx in indices:
+                if len(di) > idx:
+                    candidate = _caphhh_to_positive_float(di[idx])
+                    if candidate is not None:
+                        atime = candidate
+                        break
+
+        mult = _caphhh_to_positive_float(shotDispMultiplierFactor)
+        if mult is None and di is not None and len(di) > 0:
+            mult = _caphhh_to_positive_float(di[0])
+
+        descr = _caphhh_get_vehicle_descriptor(self)
         gun = getattr(descr, 'gun', None) if descr is not None else None
-        if gun is None:
-            _aiming_debug_log('updateTargetingInfo gun=None di=%r entityId=%r playerVehicleID=%r' % (
-                di,
-                entityId,
-                getattr(self, 'playerVehicleID', None)
-            ))
-            return result
-        base = _caphhh_get_value(gun, 'shotDispersionAngle')
-        if base is None:
-            _aiming_debug_log('updateTargetingInfo base=None di=%r gun=%r' % (di, gun))
-            return result
-        base = float(base)
-        mult = None
-        atime = None
-        if di is not None:
-            try:
-                if len(di) > 0:
-                    mult = float(di[0])
-            except Exception:
-                mult = None
-            for idx in (5, 4):
-                try:
-                    if len(di) > idx:
-                        candidate = float(di[idx])
-                        if candidate > 0.0:
-                            atime = candidate
-                            break
-                except Exception:
-                    continue
-        if mult is None:
-            try:
-                mult = float(shotDispMultiplierFactor)
-            except Exception:
-                mult = None
-        if atime is None:
-            try:
-                atime = float(aimingTime)
-            except Exception:
-                atime = None
-        if base > 0.0 and mult is not None and mult > 0.0 and atime is not None and atime > 0.0:
+        base = _caphhh_to_positive_float(_caphhh_get_value(gun, 'shotDispersionAngle')) if gun is not None else None
+
+        if AIMING_RUNTIME['vehicle_id'] != entityId:
             AIMING_RUNTIME['vehicle_id'] = entityId
-            AIMING_RUNTIME['ideal_dispersion'] = base * mult
+            AIMING_RUNTIME['ideal_dispersion'] = None
+            AIMING_RUNTIME['mult_factor'] = None
+            AIMING_RUNTIME['aiming_time'] = 0.0
+        if atime is not None:
             AIMING_RUNTIME['aiming_time'] = atime
+        if mult is not None:
+            AIMING_RUNTIME['mult_factor'] = mult
+        if base is not None and mult is not None:
+            AIMING_RUNTIME['ideal_dispersion'] = base * mult
+
         _aiming_debug_log('updateTargetingInfo di=%r base=%r arg_mult=%r arg_aim=%r cached_mult=%r cached_aim=%r runtime=%r' % (
             di,
             base,

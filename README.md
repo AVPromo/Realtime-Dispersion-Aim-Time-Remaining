@@ -61,6 +61,12 @@ If you have [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases), open 
 
 ## Changelog
 
+### 1.3.0
+
+- **Fixed remaining aim time calculation for special vehicle mechanics.** Removed the fragile reverse-division ideal dispersion estimate and now calculate stationary ideal dispersion directly from the active vehicle descriptor (`__getDetailedVehicleDescriptor()`), `dispersionInfo[0]`, and `DualAccuracy.getCurrentDualAccuracyFactor()`.
+- **Fixed gun-cooling / dual-accuracy vehicles getting stuck above `0.0s`.** Remaining aim time now uses the primary reticle dispersion (`result[0]`) instead of mixing in the outer dual-accuracy angle (`result[2]`), and transitions smoothly between uncooled and cooled states.
+- **Improved accuracy for autocannons, siege-mode vehicles, and WG/Lesta clients.** Siege-mode state changes, autocannon burst dispersion, dynamic aiming boosters, and both WG (`dispersionInfo[5]`) and Lesta (`dispersionInfo[4]`) aiming-time layouts are now handled accurately by prioritizing the `updateTargetingInfo` `aimingTime` argument.
+
 ### 1.2.2
 
 - **Use `s` for seconds in Chinese.** Simplified and Traditional Chinese clients now display remaining aim time as `0.31s`, keeping the unit aligned with the digits. Other languages retain their own units, such as `сек` in Russian.
