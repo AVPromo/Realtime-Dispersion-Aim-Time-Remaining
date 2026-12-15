@@ -38,7 +38,7 @@ File path: **`mods/configs/RealtimeDispersion&AimTimeRemaining/config.json`**
 
 The HUD starts at the center of the screen. Hold **Ctrl** and drag the text with the left mouse button to save a new position. Turn on **Disable mouse dragging** to lock both arcade and sniper positions.
 
-Settings, tooltips, the mod list description and the seconds suffix follow the game language. Supported languages are English, Russian, Ukrainian, Czech, French, Polish, German and Spanish. Other languages use English.
+Settings, tooltips, the mod list description and the seconds suffix follow the game language. Supported languages are English, Simplified Chinese, Traditional Chinese, Russian, Ukrainian, Czech, French, Polish, German and Spanish. Other languages use English.
 
 Every key below is also editable in-game through **ModSettingsAPI**:
 

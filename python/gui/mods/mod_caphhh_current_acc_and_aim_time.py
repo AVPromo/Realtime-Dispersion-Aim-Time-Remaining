@@ -89,6 +89,52 @@ _LOCALIZATION = {
         'text_shadow_tip': 'Draw a dark offset copy behind the text (Gambiter HUD only).',
         'text_shadow_alpha_tip': 'Shadow opacity ranges from 0 (invisible) to 1 (strongest).',
     },
+    'zh_cn': {
+        'disable_dragging': '锁定文字位置',
+        'show_dispersion': '显示当前散布',
+        'show_aim_time': '显示剩余缩圈时间',
+        'debug_aim_logging': '记录瞄准调试日志（python.log 中的 [AIM_DEBUG]）',
+        'debug_drag_logging': '记录拖动调试日志（python.log 中的 [DRAG_DEBUG]）',
+        'font_size': '字号',
+        'font_name': '字体（游戏预设）',
+        'decimal_dispersion': '散布保留的小数位数',
+        'decimal_aim_time': '缩圈时间保留的小数位数',
+        'line_spacing': '行间距',
+        'display_update_interval': '刷新间隔（秒，0 表示每帧刷新）',
+        'text_color_hex': '文字颜色',
+        'text_alpha': '文字不透明度',
+        'text_shadow': '显示文字阴影',
+        'text_shadow_alpha': '阴影不透明度',
+        'sec_suffix': '秒',
+        'mod_desc': '在准星附近实时显示当前散布和剩余缩圈时间。',
+        'text_color_hex_tip': '设置文字的 RGB 颜色。不透明度可单独调整。',
+        'text_alpha_tip': '0 表示完全透明，1 表示完全不透明。',
+        'text_shadow_tip': '在文字后方绘制深色阴影（仅适用于 Gambiter HUD）。',
+        'text_shadow_alpha_tip': '0 表示隐藏阴影，1 表示阴影最深。',
+    },
+    'zh_tw': {
+        'disable_dragging': '鎖定文字位置',
+        'show_dispersion': '顯示目前的擴散值',
+        'show_aim_time': '顯示剩餘瞄準時間',
+        'debug_aim_logging': '記錄瞄準偵錯訊息（python.log 中的 [AIM_DEBUG]）',
+        'debug_drag_logging': '記錄拖曳偵錯訊息（python.log 中的 [DRAG_DEBUG]）',
+        'font_size': '字型大小',
+        'font_name': '字型（遊戲預設）',
+        'decimal_dispersion': '擴散值的小數位數',
+        'decimal_aim_time': '瞄準時間的小數位數',
+        'line_spacing': '行距',
+        'display_update_interval': '更新間隔（秒，0 表示每幀更新）',
+        'text_color_hex': '文字顏色',
+        'text_alpha': '文字不透明度',
+        'text_shadow': '顯示文字陰影',
+        'text_shadow_alpha': '陰影不透明度',
+        'sec_suffix': '秒',
+        'mod_desc': '在準星附近即時顯示目前的擴散值和剩餘瞄準時間。',
+        'text_color_hex_tip': '設定文字的 RGB 顏色。不透明度可單獨調整。',
+        'text_alpha_tip': '0 表示完全透明，1 表示完全不透明。',
+        'text_shadow_tip': '在文字後方繪製深色陰影（僅適用於 Gambiter HUD）。',
+        'text_shadow_alpha_tip': '0 表示隱藏陰影，1 表示陰影最深。',
+    },
     'ru': {
         'disable_dragging': 'Отключить перетаскивание мышью',
         'show_dispersion': 'Показывать текущую точность (строка разброса)',
@@ -256,10 +302,14 @@ _LOCALIZATION = {
 def _client_text():
     try:
         from helpers import getLanguageCode
-        language = getLanguageCode().lower().replace('-', '_').split('_', 1)[0]
+        language, _, variant = getLanguageCode().lower().replace('-', '_').partition('_')
     except (ImportError, AttributeError, TypeError):
-        language = 'en'
-    if language == 'ua':
+        return _LOCALIZATION['en']
+    if language == 'zh':
+        # An explicit script takes precedence over the region, as in zh-Hans-HK.
+        traditional = variant.partition('_')[0] in ('hant', 'tw', 'hk', 'mo')
+        language = 'zh_tw' if traditional else 'zh_cn'
+    elif language == 'ua':
         language = 'uk'
     return _LOCALIZATION.get(language, _LOCALIZATION['en'])
 
