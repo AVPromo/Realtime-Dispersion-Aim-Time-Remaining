@@ -38,7 +38,9 @@ python build.py --distribute
 
 配置文件路径：**`mods/configs/RealtimeDispersion&AimTimeRemaining/config.json`**
 
-全新安装默认在屏幕正中（`0.0`，`0.0`）。战斗中可拖动 HUD 调整位置并保存；ModSettings 不再提供位置相关选项。
+HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动文字即可调整并保存位置。勾选 **Disable mouse dragging** 可同时锁定街机和狙击模式下各自的位置。
+
+设置项、提示文字、模组列表描述和秒数单位跟随游戏语言。支持英语、俄语、乌克兰语、捷克语、法语、波兰语、德语和西班牙语，其他语言回退到英语。
 
 下表中的每一项也可以在游戏内通过 **ModSettingsAPI** 直接修改：
 
@@ -46,7 +48,8 @@ python build.py --distribute
 
 | 键 | 类型 | 说明 |
 |----|------|------|
-| `enabled` | bool | 总开关；为 `false` 时不显示文字。 |
+| `enabled` | bool | 通过 ModSettingsAPI 内置总开关显示或隐藏 HUD。 |
+| `disable_dragging` | bool | 锁定 HUD 位置，文字仍正常显示。默认为 `false`。 |
 | `show_dispersion` | bool | 是否显示「当前散布/精度」一行。 |
 | `show_aim_time` | bool | 是否显示「剩余缩圈时间」一行。 |
 | `debug_aim_logging` | bool | 为 `true` 时在 **`python.log`** 中输出限频的 **`[AIM_DEBUG]`** 日志，用于版本更新后排查；默认关闭。 |

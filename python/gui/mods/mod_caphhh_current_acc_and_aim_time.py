@@ -64,8 +64,31 @@ except ImportError:
     g_modsSettingsApi = None
     templates = None
 
-
+# WoT's UI APIs use UTF-8 strings on Python 2.7.
 _LOCALIZATION = {
+    'en': {
+        'disable_dragging': 'Disable mouse dragging',
+        'show_dispersion': 'Show current accuracy (dispersion line)',
+        'show_aim_time': 'Show remaining aim time (seconds line)',
+        'debug_aim_logging': 'Debug aim logging ([AIM_DEBUG] in python.log, throttled)',
+        'debug_drag_logging': 'Debug drag logging ([DRAG_DEBUG] in python.log, throttled)',
+        'font_size': 'Font size (text size)',
+        'font_name': 'Font (game font preset)',
+        'decimal_dispersion': 'Dispersion decimals (digits after dot)',
+        'decimal_aim_time': 'Aim time decimals (digits after dot)',
+        'line_spacing': 'Line spacing (gap between the 2 lines)',
+        'display_update_interval': 'HUD update interval (seconds; 0 = every frame)',
+        'text_color_hex': 'Text color',
+        'text_alpha': 'Text alpha',
+        'text_shadow': 'Draw text shadow',
+        'text_shadow_alpha': 'Text shadow alpha',
+        'sec_suffix': 's',
+        'mod_desc': 'Shows realtime dispersion and aim time remaining near the crosshair.',
+        'text_color_hex_tip': 'RGB color of the HUD text (use Text alpha for opacity).',
+        'text_alpha_tip': 'Opacity ranges from 0 (invisible) to 1 (fully opaque).',
+        'text_shadow_tip': 'Draw a dark offset copy behind the text (Gambiter HUD only).',
+        'text_shadow_alpha_tip': 'Shadow opacity ranges from 0 (invisible) to 1 (strongest).',
+    },
     'ru': {
         'disable_dragging': 'Отключить перетаскивание мышью',
         'show_dispersion': 'Показывать текущую точность (строка разброса)',
@@ -79,11 +102,15 @@ _LOCALIZATION = {
         'line_spacing': 'Расстояние между строками',
         'display_update_interval': 'Интервал обновления HUD (0 = каждый кадр)',
         'text_color_hex': 'Цвет текста',
-        'text_alpha': 'Прозрачность текста',
+        'text_alpha': 'Непрозрачность текста',
         'text_shadow': 'Отображать тень текста',
-        'text_shadow_alpha': 'Прозрачность тени текста',
-        'sec_suffix': 'сек',
+        'text_shadow_alpha': 'Непрозрачность тени',
+        'sec_suffix': ' сек',
         'mod_desc': 'Показывает разброс в реальном времени и оставшееся время сведения около прицела.',
+        'text_color_hex_tip': 'Цвет текста в формате RGB. Непрозрачность настраивается отдельно.',
+        'text_alpha_tip': 'От 0 (невидимый текст) до 1 (полностью непрозрачный).',
+        'text_shadow_tip': 'Добавляет тёмную тень за текстом (только Gambiter HUD).',
+        'text_shadow_alpha_tip': 'От 0 (без тени) до 1 (максимальная непрозрачность).',
     },
     'uk': {
         'disable_dragging': 'Вимкнути перетягування мишею',
@@ -91,21 +118,25 @@ _LOCALIZATION = {
         'show_aim_time': 'Показувати залишок часу зведення (рядок секунд)',
         'debug_aim_logging': 'Логування зведення ([AIM_DEBUG] у python.log)',
         'debug_drag_logging': 'Логування перетягування ([DRAG_DEBUG] у python.log)',
-        'font_size': 'Размер шрифту',
+        'font_size': 'Розмір шрифту',
         'font_name': 'Шрифт (пресет гри)',
         'decimal_dispersion': 'Знаків після коми для розкиду',
         'decimal_aim_time': 'Знаків після коми для часу зведення',
         'line_spacing': 'Відстань між рядками',
         'display_update_interval': 'Інтервал оновлення HUD (0 = кожен кадр)',
         'text_color_hex': 'Колір тексту',
-        'text_alpha': 'Прозорість тексту',
+        'text_alpha': 'Непрозорість тексту',
         'text_shadow': 'Відображати тінь тексту',
-        'text_shadow_alpha': 'Прозорість тіні тексту',
-        'sec_suffix': 'с',
+        'text_shadow_alpha': 'Непрозорість тіні',
+        'sec_suffix': ' с',
         'mod_desc': 'Показує розкид у реальному часі та залишок часу зведення біля прицілу.',
+        'text_color_hex_tip': 'Колір тексту в RGB. Непрозорість налаштовується окремо.',
+        'text_alpha_tip': 'Від 0 (невидимий текст) до 1 (повністю непрозорий).',
+        'text_shadow_tip': 'Додає темну тінь за текстом (лише Gambiter HUD).',
+        'text_shadow_alpha_tip': 'Від 0 (без тіні) до 1 (максимальна непрозорість).',
     },
     'de': {
-        'disable_dragging': 'Maus-Ziehen deaktivieren',
+        'disable_dragging': 'Verschieben mit der Maus deaktivieren',
         'show_dispersion': 'Aktuelle Genauigkeit anzeigen (Streuung)',
         'show_aim_time': 'Restliche Zielzeit anzeigen (Sekunden)',
         'debug_aim_logging': 'Ziel-Fehlerdiagnose ([AIM_DEBUG] in python.log)',
@@ -117,11 +148,15 @@ _LOCALIZATION = {
         'line_spacing': 'Zeilenabstand',
         'display_update_interval': 'HUD-Aktualisierungsintervall (0 = jeder Frame)',
         'text_color_hex': 'Textfarbe',
-        'text_alpha': 'Text-Transparenz',
+        'text_alpha': 'Textdeckkraft',
         'text_shadow': 'Textschatten anzeigen',
-        'text_shadow_alpha': 'Schattentransparenz',
+        'text_shadow_alpha': 'Schattendeckkraft',
         'sec_suffix': 's',
         'mod_desc': 'Zeigt die aktuelle Streuung und verbleibende Zielzeit am Fadenkreuz an.',
+        'text_color_hex_tip': 'RGB-Textfarbe. Die Deckkraft wird separat eingestellt.',
+        'text_alpha_tip': 'Von 0 (unsichtbar) bis 1 (vollständig deckend).',
+        'text_shadow_tip': 'Dunklen Schatten hinter dem Text anzeigen (nur Gambiter HUD).',
+        'text_shadow_alpha_tip': 'Von 0 (kein Schatten) bis 1 (maximale Deckkraft).',
     },
     'pl': {
         'disable_dragging': 'Wyłącz przeciąganie myszą',
@@ -136,14 +171,18 @@ _LOCALIZATION = {
         'line_spacing': 'Odstęp między liniami',
         'display_update_interval': 'Interwał odświeżania HUD (0 = każda klatka)',
         'text_color_hex': 'Kolor tekstu',
-        'text_alpha': 'Przezroczystość tekstu',
+        'text_alpha': 'Krycie tekstu',
         'text_shadow': 'Rysuj cień tekstu',
-        'text_shadow_alpha': 'Przezroczystość cienia',
+        'text_shadow_alpha': 'Krycie cienia',
         'sec_suffix': 's',
         'mod_desc': 'Pokazuje rozrzut w czasie rzeczywistym i pozostały czas celowania obok celownika.',
+        'text_color_hex_tip': 'Kolor tekstu w formacie RGB. Krycie ustawia się osobno.',
+        'text_alpha_tip': 'Od 0 (tekst niewidoczny) do 1 (pełne krycie).',
+        'text_shadow_tip': 'Dodaje ciemny cień za tekstem (tylko Gambiter HUD).',
+        'text_shadow_alpha_tip': 'Od 0 (brak cienia) do 1 (pełne krycie).',
     },
     'fr': {
-        'disable_dragging': 'Désactiver le glissement de la souris',
+        'disable_dragging': 'Désactiver le déplacement à la souris',
         'show_dispersion': 'Afficher la précision actuelle (dispersion)',
         'show_aim_time': 'Afficher le temps de visée restant (secondes)',
         'debug_aim_logging': 'Journalisation de visée ([AIM_DEBUG] dans python.log)',
@@ -155,11 +194,15 @@ _LOCALIZATION = {
         'line_spacing': 'Espacement des lignes',
         'display_update_interval': 'Intervalle de mise à jour du HUD (0 = chaque image)',
         'text_color_hex': 'Couleur du texte',
-        'text_alpha': 'Alpha du texte',
+        'text_alpha': 'Opacité du texte',
         'text_shadow': 'Afficher l\'ombre du texte',
-        'text_shadow_alpha': 'Alpha de l\'ombre',
+        'text_shadow_alpha': 'Opacité de l’ombre',
         'sec_suffix': 's',
         'mod_desc': 'Affiche la dispersion en temps réel et le temps de visée restant près du réticule.',
+        'text_color_hex_tip': 'Couleur RVB du texte. L’opacité se règle séparément.',
+        'text_alpha_tip': 'De 0 (invisible) à 1 (opaque).',
+        'text_shadow_tip': 'Ajoute une ombre sombre derrière le texte (Gambiter HUD uniquement).',
+        'text_shadow_alpha_tip': 'De 0 (sans ombre) à 1 (opacité maximale).',
     },
     'cs': {
         'disable_dragging': 'Zakázat tažení myší',
@@ -174,11 +217,15 @@ _LOCALIZATION = {
         'line_spacing': 'Rozestup řádků',
         'display_update_interval': 'Interval aktualizace HUD (0 = každý snímek)',
         'text_color_hex': 'Barva textu',
-        'text_alpha': 'Průhlednost textu',
+        'text_alpha': 'Krytí textu',
         'text_shadow': 'Zobrazit stín textu',
-        'text_shadow_alpha': 'Průhlednost stínu',
+        'text_shadow_alpha': 'Krytí stínu',
         'sec_suffix': 's',
         'mod_desc': 'Zobrazuje rozptyl v reálném čase a zbývající čas zaměření poblíž zaměřovače.',
+        'text_color_hex_tip': 'Barva textu v RGB. Krytí se nastavuje samostatně.',
+        'text_alpha_tip': 'Od 0 (neviditelný text) do 1 (plné krytí).',
+        'text_shadow_tip': 'Přidá tmavý stín za text (pouze Gambiter HUD).',
+        'text_shadow_alpha_tip': 'Od 0 (bez stínu) do 1 (plné krytí).',
     },
     'es': {
         'disable_dragging': 'Desactivar arrastre del ratón',
@@ -193,13 +240,31 @@ _LOCALIZATION = {
         'line_spacing': 'Espaciado de líneas',
         'display_update_interval': 'Intervalo de actualización de HUD (0 = cada cuadro)',
         'text_color_hex': 'Color de texto',
-        'text_alpha': 'Alfa del texto',
+        'text_alpha': 'Opacidad del texto',
         'text_shadow': 'Dibujar sombra de texto',
-        'text_shadow_alpha': 'Alfa de la sombra',
+        'text_shadow_alpha': 'Opacidad de la sombra',
         'sec_suffix': 's',
         'mod_desc': 'Muestra la dispersión en tiempo real y el tiempo de apuntado restante cerca de la retícula.',
+        'text_color_hex_tip': 'Color RGB del texto. La opacidad se ajusta por separado.',
+        'text_alpha_tip': 'De 0 (invisible) a 1 (opaco).',
+        'text_shadow_tip': 'Añade una sombra oscura detrás del texto (solo Gambiter HUD).',
+        'text_shadow_alpha_tip': 'De 0 (sin sombra) a 1 (opacidad máxima).',
     },
 }
+
+
+def _client_text():
+    try:
+        from helpers import getLanguageCode
+        language = getLanguageCode().lower().replace('-', '_').split('_', 1)[0]
+    except (ImportError, AttributeError, TypeError):
+        language = 'en'
+    if language == 'ua':
+        language = 'uk'
+    return _LOCALIZATION.get(language, _LOCALIZATION['en'])
+
+
+_TEXT = _client_text()
 
 
 def _caphhh_get_dispersion_info(avatar):
@@ -470,6 +535,7 @@ DEFAULT_DISPLAY_UPDATE_INTERVAL = 0.033
 
 DEFAULT_SETTINGS = {
     'enabled': True,
+    'disable_dragging': False,
     'show_dispersion': True,
     'show_aim_time': True,
     'debug_aim_logging': False,
@@ -630,6 +696,7 @@ def sanitize_settings(raw_settings):
         data.update(raw_settings)
 
     data['enabled'] = _to_bool(data.get('enabled'), DEFAULT_SETTINGS['enabled'])
+    data['disable_dragging'] = _to_bool(data.get('disable_dragging'), DEFAULT_SETTINGS['disable_dragging'])
     data['show_dispersion'] = _to_bool(data.get('show_dispersion'), DEFAULT_SETTINGS['show_dispersion'])
     data['show_aim_time'] = _to_bool(data.get('show_aim_time'), DEFAULT_SETTINGS['show_aim_time'])
     data['debug_aim_logging'] = _to_bool(data.get('debug_aim_logging'), DEFAULT_SETTINGS['debug_aim_logging'])
@@ -1199,7 +1266,7 @@ class CrosshairTextRenderer(object):
         if SETTINGS['show_dispersion']:
             visible_texts.append(('dispersion', ('%%.%df' % SETTINGS['decimal_dispersion']) % dispersion))
         if SETTINGS['show_aim_time']:
-            visible_texts.append(('aim_time', ('%%.%df' % SETTINGS['decimal_aim_time']) % aim_time_remaining + 's'))
+            visible_texts.append(('aim_time', ('%%.%df' % SETTINGS['decimal_aim_time']) % aim_time_remaining + _TEXT['sec_suffix']))
 
         if not visible_texts:
             self.hide()
@@ -1297,6 +1364,8 @@ class _HudDragController(object):
         return self._is_key_down(getattr(Keys, 'KEY_LEFTMOUSE', None))
 
     def _try_begin_drag(self, reason):
+        if SETTINGS['disable_dragging']:
+            return
         # Scaleform may own focus even when the cursor is inside the battle window.
         try:
             cursor = GUI.mcursor()
@@ -1402,6 +1471,8 @@ class _HudDragController(object):
         self._drag_start_py = None
 
     def on_mouse_delta(self, dx, dy):
+        if self._dragging and (SETTINGS['disable_dragging'] or not SETTINGS['enabled']):
+            self.end_drag(save=False)
         if not self._is_left_pressed():
             self._left_down = False
             if self._dragging:
@@ -1413,7 +1484,7 @@ class _HudDragController(object):
             if SETTINGS.get('enabled', True) and self._is_ctrl_pressed():
                 self._try_begin_drag('delta')
             return
-        if not self._dragging or not SETTINGS.get('enabled', True):
+        if not self._dragging:
             return
         try:
             cursor = GUI.mcursor()
@@ -1460,6 +1531,8 @@ def apply_runtime_settings():
     global _last_display_update_time
     try:
         _last_display_update_time = None
+        if SETTINGS['disable_dragging'] or not SETTINGS['enabled']:
+            _HUD_DRAG.end_drag(save=False)
         RENDERER.apply_settings()
         if not _HUD_DRAG._dragging:
             RENDERER.hide()
@@ -1931,50 +2004,22 @@ def make_stepper(title, variable_name, default_value, minimum, maximum, step, to
 
 def build_settings_template():
     controls = []
-    controls.append(make_checkbox('Enable mod (master switch)', 'enabled', SETTINGS['enabled']))
-    controls.append(make_checkbox('Show current accuracy (dispersion line)', 'show_dispersion', SETTINGS['show_dispersion']))
-    controls.append(make_checkbox('Show remaining aim time (seconds line)', 'show_aim_time', SETTINGS['show_aim_time']))
-    controls.append(make_checkbox('Debug aim logging ([AIM_DEBUG] in python.log, throttled)', 'debug_aim_logging', SETTINGS.get('debug_aim_logging', False)))
-    controls.append(make_checkbox('Debug drag logging ([DRAG_DEBUG] in python.log, throttled)', 'debug_drag_logging', SETTINGS.get('debug_drag_logging', False)))
-    controls.append(make_option_dropdown('Font size (text size)', 'font_size', SETTINGS['font_size']))
-    controls.append(make_option_dropdown('Font (game font preset)', 'font_name', SETTINGS['font_name']))
-    controls.append(make_option_dropdown('Dispersion decimals (digits after dot)', 'decimal_dispersion', SETTINGS['decimal_dispersion']))
-    controls.append(make_option_dropdown('Aim time decimals (digits after dot)', 'decimal_aim_time', SETTINGS['decimal_aim_time']))
-    controls.append(make_option_dropdown('Line spacing (gap between the 2 lines)', 'line_spacing', SETTINGS['line_spacing']))
-    controls.append(make_option_dropdown(
-        'HUD update interval (seconds; 0 = every frame)',
-        'display_update_interval',
-        SETTINGS.get('display_update_interval', DEFAULT_SETTINGS['display_update_interval']),
-    ))
+    for key in ('disable_dragging', 'show_dispersion', 'show_aim_time', 'debug_aim_logging', 'debug_drag_logging'):
+        controls.append(make_checkbox(_TEXT[key], key, SETTINGS[key]))
+    for key in ('font_size', 'font_name', 'decimal_dispersion', 'decimal_aim_time', 'line_spacing', 'display_update_interval'):
+        controls.append(make_option_dropdown(_TEXT[key], key, SETTINGS[key]))
     controls.append(make_mods_color_choice(
-        'Text color',
-        'text_color_hex',
-        SETTINGS.get('text_color_hex', DEFAULT_SETTINGS['text_color_hex']),
-        tooltip='RGB color of the HUD text (use Text alpha for opacity).',
+        _TEXT['text_color_hex'], 'text_color_hex', SETTINGS['text_color_hex'], tooltip=_TEXT['text_color_hex_tip'],
     ))
     controls.append(make_mods_slider_dict(
-        'Text alpha',
-        'text_alpha',
-        SETTINGS.get('text_alpha', DEFAULT_SETTINGS['text_alpha']),
-        0.0,
-        1.0,
-        0.01,
-        tooltip='Opacity: 0 = invisible, 1 = fully opaque.',
+        _TEXT['text_alpha'], 'text_alpha', SETTINGS['text_alpha'], 0.0, 1.0, 0.01, tooltip=_TEXT['text_alpha_tip'],
     ))
     controls.append(make_mods_checkbox_dict(
-        'Draw text shadow',
-        'text_shadow',
-        SETTINGS.get('text_shadow', DEFAULT_SETTINGS['text_shadow']),
-        tooltip='When enabled, draws a dark offset copy behind the text (gambiter HUD only).',
+        _TEXT['text_shadow'], 'text_shadow', SETTINGS['text_shadow'], tooltip=_TEXT['text_shadow_tip'],
     ))
     controls.append(make_mods_slider_dict(
-        'Text shadow alpha',
-        'text_shadow_alpha',
-        SETTINGS.get('text_shadow_alpha', DEFAULT_SETTINGS['text_shadow_alpha']),
-        0.0,
-        1.0,
-        0.01,
-        tooltip='Shadow opacity multiplier (0 = no visible shadow, 1 = strongest).',
+        _TEXT['text_shadow_alpha'], 'text_shadow_alpha', SETTINGS['text_shadow_alpha'],
+        0.0, 1.0, 0.01, tooltip=_TEXT['text_shadow_alpha_tip'],
     ))
 
     filtered_controls = [control for control in controls if control is not None]
@@ -2103,7 +2148,7 @@ def register_mods_list():
         g_modsListApi.addModification(
             id=MOD_ID,
             name=MOD_NAME,
-            description='Shows realtime dispersion and aim time remaining near the crosshair.',
+            description=_TEXT['mod_desc'],
             icon='',
             enabled=True,
             login=False,

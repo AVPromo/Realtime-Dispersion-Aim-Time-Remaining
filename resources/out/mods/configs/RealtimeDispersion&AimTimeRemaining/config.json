@@ -9,6 +9,7 @@
     "debug_drag_logging": false,
     "decimal_aim_time": 2,
     "decimal_dispersion": 3,
+    "disable_dragging": false,
     "display_update_interval": 0.033,
     "enabled": true,
     "font_name": "default_medium.font",

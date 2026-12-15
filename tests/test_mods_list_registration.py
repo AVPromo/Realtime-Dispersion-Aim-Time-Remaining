@@ -24,6 +24,10 @@ def load_mod_module():
         spec = importlib.util.spec_from_file_location('test_mod_under_test', MODULE_PATH)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        module.CONFIG_RELATIVE_PATH = os.path.join(temp_dir.name, module.CONFIG_RELATIVE_PATH)
+        module.LEGACY_CONFIG_RELATIVE_PATHS = tuple(
+            os.path.join(temp_dir.name, path) for path in module.LEGACY_CONFIG_RELATIVE_PATHS
+        )
     finally:
         os.chdir(old_cwd)
     return module, temp_dir
@@ -89,6 +93,18 @@ class ModsListRegistrationTests(unittest.TestCase):
         self.assertEqual(registered['name'], module.MOD_NAME)
         self.assertTrue(registered['lobby'])
         self.assertTrue(callable(registered['callback']))
+
+    def test_mod_list_description_uses_client_language_on_startup(self):
+        api = install_fake_mods_list_api(self)
+        previous = sys.modules.get('helpers')
+        if previous is None:
+            self.addCleanup(sys.modules.pop, 'helpers')
+        else:
+            self.addCleanup(sys.modules.__setitem__, 'helpers', previous)
+        sys.modules['helpers'] = types.SimpleNamespace(getLanguageCode=lambda: 'fr')
+        module, temp_dir = load_mod_module()
+        self.addCleanup(temp_dir.cleanup)
+        self.assertIn('temps de visée restant', api.modifications[module.MOD_ID]['description'])
 
     def test_missing_mods_list_api_is_ignored(self):
         module, temp_dir = load_mod_module()

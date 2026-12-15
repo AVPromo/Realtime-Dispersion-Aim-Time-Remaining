@@ -36,7 +36,9 @@ Artifacts land in **`release/`** (`.wotmod` and, with `--distribute`, the releas
 
 File path: **`mods/configs/RealtimeDispersion&AimTimeRemaining/config.json`**
 
-Fresh installs start centered on screen (`0.0`, `0.0`). Position is adjusted by dragging the HUD in battle and saved to this file; ModSettings no longer exposes position controls.
+The HUD starts at the center of the screen. Hold **Ctrl** and drag the text with the left mouse button to save a new position. Turn on **Disable mouse dragging** to lock both arcade and sniper positions.
+
+Settings, tooltips, the mod list description and the seconds suffix follow the game language. Supported languages are English, Russian, Ukrainian, Czech, French, Polish, German and Spanish. Other languages use English.
 
 Every key below is also editable in-game through **ModSettingsAPI**:
 
@@ -44,7 +46,8 @@ Every key below is also editable in-game through **ModSettingsAPI**:
 
 | Key | Type | Description |
 |-----|------|-------------|
-| `enabled` | bool | Master switch; when `false`, the overlay is hidden and hooks stay minimal. |
+| `enabled` | bool | The built-in ModSettingsAPI switch shows or hides the HUD. |
+| `disable_dragging` | bool | Lock the HUD position without hiding it. Defaults to `false`. |
 | `show_dispersion` | bool | Show the line with current dispersion / accuracy value. |
 | `show_aim_time` | bool | Show the line with remaining aim time (seconds). |
 | `debug_aim_logging` | bool | When `true`, writes throttled **`[AIM_DEBUG]`** lines to **`python.log`** for troubleshooting after game updates. Default `false`. |

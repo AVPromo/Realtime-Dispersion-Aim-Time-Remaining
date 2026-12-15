@@ -1,5 +1,6 @@
 import importlib.util
 import os
+import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -180,10 +181,75 @@ class PositionPersistenceTests(unittest.TestCase):
         template = module.build_settings_template()
         variable_names = [control['varName'] for control in template['column1'] + template['column2']]
 
+        self.assertNotIn('enabled', variable_names)
+        self.assertEqual(variable_names.count('disable_dragging'), 1)
         self.assertNotIn('offset_x_arcade', variable_names)
         self.assertNotIn('offset_y_arcade', variable_names)
         self.assertNotIn('offset_x_sniper', variable_names)
         self.assertNotIn('offset_y_sniper', variable_names)
+
+
+    def test_drag_lock_persists_independently_of_builtin_enable_switch(self):
+        module, temp_dir = load_mod_module()
+        self.addCleanup(temp_dir.cleanup)
+        module.SETTINGS = module.sanitize_settings({'enabled': False, 'offset_x_arcade': 0.125})
+        self.assertFalse(module.build_settings_template()['enabled'])
+        self.assertFalse(module.SETTINGS['disable_dragging'])
+        module.on_settings_changed(module.MOD_ID, {'enabled': True, 'disable_dragging': 1})
+        module.load_config()
+        self.assertTrue(module.build_settings_template()['enabled'])
+        self.assertIs(module.SETTINGS['disable_dragging'], True)
+        self.assertEqual(module.SETTINGS['offset_x_arcade'], 0.125)
+        module.on_settings_changed(module.MOD_ID, {'enabled': False})
+        self.assertFalse(module.build_settings_template()['enabled'])
+        self.assertTrue(module.SETTINGS['disable_dragging'])
+
+
+class LocalizationTests(unittest.TestCase):
+    def setUp(self):
+        previous = sys.modules.get('helpers')
+        if previous is None:
+            self.addCleanup(sys.modules.pop, 'helpers')
+        else:
+            self.addCleanup(sys.modules.__setitem__, 'helpers', previous)
+        sys.modules['helpers'] = SimpleNamespace(getLanguageCode=lambda: self.language)
+
+    def load_for_language(self, language):
+        self.language = language
+        module, temp_dir = load_mod_module()
+        self.addCleanup(temp_dir.cleanup)
+        module.templates = SimpleNamespace(
+            createCheckbox=module.make_mods_checkbox_dict,
+            createDropdown=lambda title, key, *args, **kwargs: {'text': title, 'varName': key},
+        )
+        return module
+
+    def test_client_language_selects_settings_with_english_fallback(self):
+        for language, lock_title in (
+                ('ru_RU', 'Отключить перетаскивание мышью'), ('uk', 'Вимкнути перетягування мишею'),
+                ('cs', 'Zakázat tažení myší'), ('fr', 'Désactiver le déplacement à la souris'),
+                ('pl', 'Wyłącz przeciąganie myszą'), ('de', 'Verschieben mit der Maus deaktivieren'),
+                ('es-MX', 'Desactivar arrastre del ratón'), ('unknown', 'Disable mouse dragging')):
+            with self.subTest(language=language):
+                module = self.load_for_language(language)
+                template = module.build_settings_template()
+                controls = {c['varName']: c for c in template['column1'] + template['column2']}
+                self.assertEqual(controls['disable_dragging']['text'], lock_title)
+                self.assertIn('0', controls['text_alpha']['tooltip'])
+                self.assertTrue(controls['display_update_interval']['text'])
+
+    def test_locked_hud_uses_localized_seconds_in_plain_text_and_flash(self):
+        module = self.load_for_language('ru')
+        module.SETTINGS.update(disable_dragging=True, show_dispersion=False)
+        module.GUI = SimpleNamespace(Text=lambda _: SimpleNamespace(), addRoot=lambda label: None)
+        module.RENDERER.update(0.1, 1.25)
+        self.assertEqual(module.RENDERER._aim_time_label.text, '1.25 сек')
+
+        labels = {}
+        module.COMPONENT_TYPE = SimpleNamespace(LABEL='label')
+        module.g_guiFlash = SimpleNamespace(createComponent=lambda alias, kind, props: labels.update({alias: props}))
+        module.RENDERER.update(0.1, 1.25)
+        self.assertIn('1.25 сек</font>', labels['caphhhAimTimeLabel']['text'])
 
 
 class HudDragTests(unittest.TestCase):
@@ -208,6 +274,36 @@ class HudDragTests(unittest.TestCase):
         old_x, old_y = self.cursor.position
         self.cursor.position = (x, y)
         self.drag.on_mouse_delta(x - old_x, y - old_y)
+
+    def test_drag_lock_blocks_both_keydown_and_delta_only_start(self):
+        self.module.SETTINGS['disable_dragging'] = True
+        self.cursor.position = (960, 540)
+        self.drag._on_key_down(self.event)
+        self.move(1152, 648)
+        self.drag._on_key_up(self.event)
+        self.move(960, 540)
+        self.move(1152, 648)
+        self.drag._on_key_up(self.event)
+        self.assertEqual(self.module._get_active_offsets(), (0.0, 0.0))
+        self.assertEqual(self.saved, [])
+
+    def test_lock_during_drag_keeps_current_position_until_a_new_press(self):
+        self.cursor.position = (960, 540)
+        self.drag._on_key_down(self.event)
+        self.move(1152, 648)
+        self.module.on_settings_changed(self.module.MOD_ID, {'disable_dragging': True})
+        self.move(1344, 756)
+        self.assertEqual(self.module._get_active_offsets(), (0.1, 0.1))
+        self.module.on_settings_changed(self.module.MOD_ID, {'disable_dragging': False})
+        self.move(1152, 648)
+        self.move(1344, 756)
+        self.assertEqual(self.module._get_active_offsets(), (0.1, 0.1))
+        self.drag._on_key_up(self.event)
+        self.cursor.position = (1152, 648)
+        self.drag._on_key_down(self.event)
+        self.move(1344, 756)
+        self.drag._on_key_up(self.event)
+        self.assertEqual(self.saved[-1], (0.2, 0.2))
 
     def test_ctrl_minimap_click_with_jitter_does_not_save_or_move_hud(self):
         self.drag._on_key_down(self.event)
