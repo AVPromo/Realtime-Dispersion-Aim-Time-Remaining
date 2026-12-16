@@ -10,7 +10,7 @@
 
 《坦克世界》客户端模组，在准星附近显示**实时火炮散布**与**剩余缩圈时间（秒）**。可通过 **Aslain Mod Menu** 或 **ModsSettingsAPI** 可选地提供游戏内设置；两者都不安装时 HUD 仍可独立工作。
 
-![战斗中准星旁显示的散布与剩余缩圈时间](assets/cover_v2.png)
+![实时散布与剩余缩圈时间 2.0：薄荷绿色 Minimal 样式](assets/covers-2.0/04-minimal-mint.png)
 
 ---
 
@@ -96,6 +96,9 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 - 五种 Gameface HUD 主题，支持分视角外观、独立文字设置、描边、横纵排版、状态配色和可关闭的平滑过渡。拖动或更换分辨率时限制 HUD 显示范围。
 - Aslain 菜单和离线预览共用战斗画布，支持循环演示。新增个人预设槽位、JSON 分享和重置位置。主模组仍可独立安装。
 
+<details>
+<summary>查看历史版本更新记录</summary>
+
 ### 2.0.0-alpha.2
 
 - 在 Aslain Mod Menu 2.1.22 中切换样式、选定文字颜色或拖动字号滑杆时，预览图会同步变化。示例固定为 `0.327` 和 `1.24s`，只预览这三项外观设置。
@@ -171,6 +174,8 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 - 为 **街机**与**狙击**模式分别保存 HUD 偏移。
 - 可选 **`debug_drag_logging`**（`[DRAG_DEBUG]`）便于在 `python.log` 中排查拖动问题。
 
+</details>
+
 ---
 
 ## 依赖、致谢与参考
@@ -189,4 +194,4 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 
 本程序为自由软件：您可以在遵循 **GNU 通用公共许可证第 3 版（GPL-3.0）** 的前提下再发布和/或修改。完整条款见仓库根目录的 [`LICENSE`](LICENSE)。
 
-**Copyright (C) 2026 Walaxy** \<wlx0414@foxmail.com\>
+**Copyright (C) 2026 Caphhh** <[caph42@gmail.com](mailto:caph42@gmail.com)>

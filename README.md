@@ -8,7 +8,7 @@
 
 A World of Tanks client mod that shows **realtime gun dispersion** and **aim time remaining** (seconds) near the crosshair. Optional in-game settings are supported through **Aslain Mod Menu** or **ModsSettingsAPI**; the HUD works standalone without either.
 
-![Dispersion and remaining aim time shown next to the crosshair in battle](assets/cover_v2.png)
+![Realtime Dispersion & Aim Time Remaining 2.0 — Minimal HUD with mint accents](assets/covers-2.0/04-minimal-mint.png)
 
 ---
 
@@ -94,6 +94,9 @@ Under **Profiles**:
 - Five Gameface HUD themes with separate camera looks, independent readouts, outlines, layout, state colors and optional transitions. The HUD stays on screen when dragged or resized.
 - The Aslain panel and offline preview use the battle Canvas with a sample loop. Store profiles, share JSON and reset positions. The main mod still runs standalone.
 
+<details>
+<summary>Previous releases</summary>
+
 ### 2.0.0-alpha.2
 
 - In Aslain Mod Menu 2.1.22, the preview updates when you change the style, pick a text color or move the font size slider. It shows those three settings using fixed samples `0.327` and `1.24s`.
@@ -169,6 +172,8 @@ Thank you to [@AVPromo](https://github.com/AVPromo) for contributing seven trans
 - Add independent HUD offsets for **Arcade** and **Sniper** modes.
 - Add optional **`debug_drag_logging`** (`[DRAG_DEBUG]`) for troubleshooting in `python.log`.
 
+</details>
+
 ---
 
 ## Dependencies, acknowledgments & reference
@@ -187,4 +192,4 @@ Thanks to the authors and maintainers of these projects:
 
 This program is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License v3.0** as published by the Free Software Foundation. See the [`LICENSE`](LICENSE) file.
 
-**Copyright (C) 2026 Walaxy** \<wlx0414@foxmail.com\>
+**Copyright (C) 2026 Caphhh** <[caph42@gmail.com](mailto:caph42@gmail.com)>
