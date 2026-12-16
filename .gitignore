@@ -5,6 +5,10 @@ temp/
 __pycache__/
 *.pyo
 
+# Local alpha builds; keep final release packages tracked
+/release/RealtimeDispersion&AimTimeRemaining-*-alpha.*.zip
+/release/caphhh.RealtimeDispersion&AimTimeRemaining-*-alpha.*.wotmod
+
 # OS
 .DS_Store
 Thumbs.db
@@ -13,3 +17,8 @@ desktop.ini
 # Local tooling (Python 2.7 bundle, vendor API sources with nested .git)
 tools/
 .cursor/skills/wot-mod-version-update/SKILL.md
+
+# Local WGMods cover generator and its exports
+/scripts/generate-wgmods-cover.py
+/assets/wgmods_cover_1600x900.jpg
+/assets/wgmods_cover_1600x900.png
