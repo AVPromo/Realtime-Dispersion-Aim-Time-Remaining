@@ -50,6 +50,8 @@ To change settings in-game, install [Aslain Mod Menu](https://github.com/Aslain/
 
 ### Preview and profiles
 
+![Five HUD styles: Minimal, Classic and Bracket above; Arc and Ribbon below](assets/covers-2.0/hud-styles.png)
+
 In Aslain Mod Menu 2.1.22, preview the style, size and color on a dark gray background on the left. Disable the sample loop for a static comparison. Typography, colors and layout update the preview. State colors override individual text colors. Disabling smooth transitions does not slow down the numeric updates.
 
 Under **Profiles**:
