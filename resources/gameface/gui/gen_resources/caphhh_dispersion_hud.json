@@ -1,0 +1,14 @@
+[
+    {
+        "type": "Layout",
+        "id": "R.mods.caphhhHud.views.DispersionHud",
+        "path": "coui://gui/gameface/mods/caphhhHud/DispersionHud.html",
+        "parameters": {"entrance": "DispersionHud", "impl": "gameface"}
+    },
+    {
+        "type": "Layout",
+        "id": "R.mods.caphhhHud.views.Preview",
+        "path": "/mods/caphhhHud/Preview",
+        "parameters": {"entrance": "Preview", "impl": "virtual"}
+    }
+]

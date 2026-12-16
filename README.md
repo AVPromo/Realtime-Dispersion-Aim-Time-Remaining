@@ -36,6 +36,10 @@ Artifacts land in **`release/`** (`.wotmod` and, with `--distribute`, the releas
 
 ## Configuration
 
+The main `.wotmod` includes a native Gameface HUD for WoT 2.4.2.1. Remove older copies of this mod before installing. The HUD requires no OpenWG loader. While the first frame loads or if the view fails, it uses GUIFlash when installed, otherwise `GUI.Text`. The legacy renderers show plain numbers. Check `Renderer backend=Gameface` in the client log to confirm the new view has drawn a frame.
+
+Open [preview/index.html](preview/index.html) from a local checkout to try the same Canvas drawing code offline. Preview controls use sample data and never change game settings. The indicator fills as the displayed seconds approach zero (`1 / (1 + seconds)`), so it is a visual cue, not a percentage of elapsed time.
+
 File path: **`mods/configs/RealtimeDispersion&AimTimeRemaining/config.json`**
 
 The HUD starts at the center of the screen. Hold **Ctrl** and drag the text with the left mouse button to save a new position. Turn on **Disable mouse dragging** to lock both arcade and sniper positions.
@@ -44,22 +48,60 @@ Settings, tooltips, the mod list description and the seconds suffix follow the g
 
 To change settings in-game, install [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases) and OpenWG Gameface separately (both optional; Aslain Mod Menu is a separate third-party mod, not part of this mod), open **Mod Menu** in the garage, and select **Realtime Dispersion & Aim Time Remaining**. Legacy **ModsSettingsAPI** and **Mods List** are not included in the release ZIP, but the mod still falls back to them automatically if you only install the main `.wotmod` alongside an existing mod pack. If no settings menu is available, edit `config.json` while the game is closed.
 
-![The mod's ModSettingsAPI panel with all available options](assets/interface%201.png)
+### Preview and profiles
+
+In Aslain Mod Menu 2.1.22, preview the style, size and color on a dark gray background on the left. Disable the sample loop for a static comparison. Typography, colors and layout update the preview. State colors override individual text colors. Disabling smooth transitions does not slow down the numeric updates.
+
+Under **Profiles**:
+
+- Select slot 1–3 to store the current draft or recall a saved look. Files are `profile-1.json` through `profile-3.json` beside your configuration.
+- Export overwrites `appearance.json` in the same folder. Share that file, place it in the recipient’s configuration folder and choose Import. Positions, dragging lock, diagnostics and refresh rate are not shared.
+- Set up a separate sniper look by editing it first, clicking Capture, then editing the arcade look and applying it. Recall loads the sniper snapshot into the editor; Link makes sniper follow arcade again. Positions remain independent.
+- Center both views to reset positions. **Store, Export, Capture, Link and Center act immediately.** Recall, Import, quick presets and ordinary edits change the draft until you Apply or Cancel.
+
+### Configuration keys
 
 | Key | Type | Description |
 |-----|------|-------------|
 | `enabled` | bool | The settings panel’s built-in switch shows or hides the HUD. |
 | `disable_dragging` | bool | Lock the HUD position without hiding it. Defaults to `false`. |
+| `hud_style` | string | `Minimal` (default), `Classic`, `Arc`, `Bracket`, `Ribbon`. |
+| `hud_layout` / `reverse_order` / `label_gap` | string / bool / number | `Auto`, `Vertical` or `Horizontal`; time first; label gap (0–32 pixels). |
+| `font_family` / `font_weight` | string / int | `Sans`, `Condensed` or `Mono`; 400, 500, 600 or 700. |
+| `split_time` | bool | Use `time_size`, `time_color`, `time_weight` and `time_alpha` independently for the timer. |
+| `show_meters` / `show_seconds` | bool | Show the respective units. |
+| `outline_color` / `outline_width` / `outline_alpha` | string / number / number | Six RGB digits, width (0–8) and opacity (0–1). |
+| `animations` / `state_colors` | bool | Smooth transitions and state coloring. `ready_color`, `moving_color` and `accent_color` control zero, countdown and normal indicator colors. |
+| `preview_demo` | bool | Loop sample values in the menu preview. |
+| `sniper_profile` / `slot` | object or null / int | A sniper snapshot or follow arcade; personal preset slot (1–3). |
+| `line_spacing` | float | Vertical spacing as a fraction of screen height for stacked numbers. |
+| `text_color_hex` | string | Six RGB hex digits, overrides the RGB channels in `color`. |
+| `text_alpha` | float | HUD opacity from 0 to 1. |
+| `text_shadow` / `text_shadow_alpha` | bool / float | Enable shadow and adjust its opacity from 0 to 1. |
 | `show_dispersion` | bool | Show the line with current dispersion / accuracy value. |
 | `show_aim_time` | bool | Show the line with remaining aim time (seconds). |
 | `debug_aim_logging` | bool | When `true`, writes throttled **`[AIM_DEBUG]`** lines to **`python.log`** for troubleshooting after game updates. Default `false`. |
 | `font_size` | float | Text size (see in-game font presets). |
-| `font_name` | string | One of: `default_small.font`, `default_medium.font`, `default_large.font`. |
+| `font_name` | string | `GUI.Text` fallback only: `default_small.font`, `default_medium.font`, `default_large.font`. |
 | `decimal_dispersion` | int | Decimal places for dispersion (0–6). |
 | `decimal_aim_time` | int | Decimal places for aim time (0–4). |
 | `color` | `[R,G,B,A]` | Text color, each channel 0–255. |
 
 ## Changelog
+
+### 2.0.0
+
+- Five Gameface HUD themes with separate camera looks, independent readouts, outlines, layout, state colors and optional transitions. The HUD stays on screen when dragged or resized.
+- The Aslain panel and offline preview use the battle Canvas with a sample loop. Store profiles, share JSON and reset positions. The main mod still runs standalone.
+
+### 2.0.0-alpha.2
+
+- In Aslain Mod Menu 2.1.22, the preview updates when you change the style, pick a text color or move the font size slider. It shows those three settings using fixed samples `0.327` and `1.24s`.
+- Pick a preset for style, size and color together. Minimal uses ice white at 24, Classic uses amber at 30 and Arc uses mint at 26. Fine-tune the result, then Apply to save or Cancel to discard. Positions and decimal precision are preserved.
+
+### 2.0.0-alpha.1
+
+- Added a standalone Gameface HUD with three styles, in-game style selection and an offline preview. Existing positions and numeric precision are preserved. Hiding the battle interface also hides the HUD.
 
 ### 1.3.0
 

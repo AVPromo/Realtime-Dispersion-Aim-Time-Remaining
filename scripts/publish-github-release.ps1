@@ -60,7 +60,7 @@ if (-not (Test-Path $ReleaseZip)) {
 }
 
 if (-not $Notes) {
-    $Notes = "Release **$ver**. Install: copy all four `.wotmod` files from the zip into `WorldOfTanks/mods/<game_version>/` (this mod + GUIFlash + OpenWG Gameface + Aslain Mod Menu)."
+    $Notes = "Release **$ver**. Remove older copies of this mod, then install the main .wotmod in WorldOfTanks/mods/<game_version>/. Optional: Aslain Mod Menu and OpenWG Gameface for settings, GUIFlash for legacy rendering. Keep newer installed dependencies."
 }
 
 $Title = "$ver – Realtime Dispersion & Aim Time Remaining (full stack zip: 4× .wotmod)"

@@ -291,6 +291,7 @@ def main():
     ensure_dir(temp_dir)
     ensure_dir(release_dir)
 
+    copytree(os.path.join('resources', 'gameface'), os.path.join(temp_dir, 'res'))
     if bundle_guiflash and os.path.isdir(os.path.join('resources', 'in')):
         copytree(os.path.join('resources', 'in'), os.path.join(temp_dir, 'res'))
 

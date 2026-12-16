@@ -38,6 +38,10 @@ python build.py --distribute
 
 ## 配置说明
 
+主 `.wotmod` 已内置适用于 WoT 2.4.2.1 的原生 Gameface HUD。安装前请移除本模组旧版本。战斗 HUD 无需单独安装 OpenWG 加载器。首帧加载期间或视图失败时，优先使用已安装的 GUIFlash，否则使用 `GUI.Text`，两者仅显示数字。客户端日志出现 `Renderer backend=Gameface` 表示新视图已完成首帧绘制。
+
+下载源码后，用浏览器打开 [preview/index.html](preview/index.html) 可离线预览同一套 Canvas 绘制效果。预览使用示例数据，不修改游戏设置。指示条按 `1 / (1 + 剩余秒数)` 填充，秒数归零时填满，不代表已用时间百分比。
+
 配置文件路径：**`mods/configs/RealtimeDispersion&AimTimeRemaining/config.json`**
 
 HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动文字即可调整并保存位置。勾选 **锁定文字位置** 可同时锁定街机和狙击模式下各自的位置。
@@ -46,22 +50,60 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 
 如需在游戏内调整设置，请单独安装 [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases) 与 OpenWG Gameface（均为可选组件；Aslain Mod Menu 是独立的第三方模组，不属于本模组），在车库打开 **Mod Menu**，选择 **Realtime Dispersion & Aim Time Remaining** 即可。发布 ZIP 不含旧版 **ModsSettingsAPI** 和 **Mods List**；如果你仅安装主 `.wotmod` 并配合整合包原有的旧菜单使用，模组仍会自动兼容回退。没有可用菜单时，可在退出游戏后编辑 `config.json`。
 
-![模组的 ModSettingsAPI 设置面板](assets/interface%201.png)
+### 预览与预设
+
+在 Aslain Mod Menu 2.1.22 中选择本模组，左侧可在深灰背景上预览主题、字号和颜色。关闭循环演示后可比较静态效果。右侧的文字、配色和布局设置会同步预览。状态配色开启时，归零与倒计时颜色优先于单独文字配色。关闭平滑过渡不会降低数字刷新频率。
+
+在「预设与视角」页：
+
+- 选中 1–3 号槽位，保存当前草稿或读取已保存外观。文件为配置目录下的 `profile-1.json` 至 `profile-3.json`。
+- 导出会覆盖同目录的 `appearance.json`。分享这个文件，接收方将它放入自己的配置目录后点导入。只交换外观，不包含位置、锁定、调试和刷新频率。
+- 设置独立狙击外观：先调好狙击外观，点「设为狙击」，再调街机外观并应用。点「读取」可把已保存的狙击外观放入编辑区；点「跟随街机」取消独立外观。两种视角的拖动位置始终独立。
+- 「重置位置」将两种视角同时移回中心。**保存槽位、导出、设置或解除狙击外观、重置位置立即生效**。读取、导入、快捷预设和常规调色只更新草稿，点应用后保存，取消则放弃。
+
+### 配置键
 
 | 键 | 类型 | 说明 |
 |----|------|------|
 | `enabled` | bool | 通过设置面板内置总开关显示或隐藏 HUD。 |
 | `disable_dragging` | bool | 锁定 HUD 位置，文字仍正常显示。默认为 `false`。 |
+| `hud_style` | string | `Minimal`（默认）、`Classic`、`Arc`、`Bracket`、`Ribbon`。 |
+| `hud_layout` / `reverse_order` / `label_gap` | string / bool / number | `Auto`、`Vertical`、`Horizontal`；时间优先；标签间距（0–32 像素）。 |
+| `font_family` / `font_weight` | string / int | `Sans`、`Condensed`、`Mono`；400、500、600 或 700。 |
+| `split_time` | bool | 为时间文字独立使用 `time_size`、`time_color`、`time_weight`、`time_alpha`。 |
+| `show_meters` / `show_seconds` | bool | 分别显示米、秒的单位。 |
+| `outline_color` / `outline_width` / `outline_alpha` | string / number / number | 六位 RGB、描边宽度（0–8）、不透明度（0–1）。 |
+| `animations` / `state_colors` | bool | 平滑过渡、按状态配色。`ready_color`、`moving_color`、`accent_color` 分别控制归零、倒计时和常规指示条颜色。 |
+| `preview_demo` | bool | 在菜单中循环演示示例数值。 |
+| `sniper_profile` / `slot` | object 或 null / int | 狙击外观快照或跟随街机；个人预设槽位（1–3）。 |
+| `line_spacing` | float | 上下排列时的行间距，以屏幕高度的比例表示。 |
+| `text_color_hex` | string | 六位 RGB 十六进制颜色，优先于 `color` 的 RGB 通道。 |
+| `text_alpha` | float | HUD 不透明度，范围 0–1。 |
+| `text_shadow` / `text_shadow_alpha` | bool / float | 阴影开关和不透明度，范围 0–1。 |
 | `show_dispersion` | bool | 是否显示「当前散布/精度」一行。 |
 | `show_aim_time` | bool | 是否显示「剩余缩圈时间」一行。 |
 | `debug_aim_logging` | bool | 为 `true` 时在 **`python.log`** 中输出限频的 **`[AIM_DEBUG]`** 日志，用于版本更新后排查；默认关闭。 |
 | `font_size` | float | 字号（与游戏内字体档位对应）。 |
-| `font_name` | string | 字体预设：`default_small.font`、`default_medium.font`、`default_large.font` 三选一。 |
+| `font_name` | string | 仅 `GUI.Text` 回退使用，可选 `default_small.font`、`default_medium.font`、`default_large.font`。 |
 | `decimal_dispersion` | int | 散布数值小数位数（0–6）。 |
 | `decimal_aim_time` | int | 缩圈时间小数位数（0–4）。 |
 | `color` | `[R,G,B,A]` | 文字颜色，RGBA 各 0–255。 |
 
 ## 更新记录
+
+### 2.0.0
+
+- 五种 Gameface HUD 主题，支持分视角外观、独立文字设置、描边、横纵排版、状态配色和可关闭的平滑过渡。拖动或更换分辨率时限制 HUD 显示范围。
+- Aslain 菜单和离线预览共用战斗画布，支持循环演示。新增个人预设槽位、JSON 分享和重置位置。主模组仍可独立安装。
+
+### 2.0.0-alpha.2
+
+- 在 Aslain Mod Menu 2.1.22 中切换样式、选定文字颜色或拖动字号滑杆时，预览图会同步变化。示例固定为 `0.327` 和 `1.24s`，只预览这三项外观设置。
+- 点击外观预设可同时选择样式、字号和文字颜色。Minimal 为 24 号冰白，Classic 为 30 号暖黄，Arc 为 26 号薄荷绿。可继续微调，点击“应用”保存或取消并放弃更改。已有位置和精度不变。
+
+### 2.0.0-alpha.1
+
+- 新增可独立运行的 Gameface HUD、三种显示样式、游戏内样式选择及离线预览。保留已有位置和数字精度设置，隐藏战斗界面时同步隐藏 HUD。
 
 ### 1.3.0
 

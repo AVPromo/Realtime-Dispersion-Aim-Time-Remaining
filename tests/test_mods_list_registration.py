@@ -122,6 +122,113 @@ class SettingsProviderTests(unittest.TestCase):
         self.addCleanup(temp_dir.cleanup)
         return module
 
+    def test_menu_preview_tracks_drafts_presets_and_cancel_without_writing(self):
+        class OpenEvent(list):
+            def __iadd__(self, callback):
+                self.append(callback)
+                return self
+
+            def __isub__(self, callback):
+                self.remove(callback)
+                return self
+
+        class Menu(_SettingsMenu):
+            def setModTemplate(self, linkage, template, callback, buttonHandler):
+                self.button = buttonHandler
+                return super().setModTemplate(linkage, template, callback)
+
+            def registerLiveSettingsChange(self, linkage, callback, fullsettings):
+                self.live = callback
+
+            def unregisterLiveSettingsChange(self, linkage, callback):
+                if callback == self.live:
+                    self.live = None
+
+            def setControlValue(self, linkage, key, value):
+                self.draft[key] = value
+                self.live(linkage, self.draft)
+
+        native = Menu()
+        native.onWindowOpened = OpenEvent()
+        native.onWindowClosed = OpenEvent()
+        native.draft = {}
+        install_settings_menu(self, 'gui.aslainMenu', native)
+        module = self.load()
+        self.assertEqual(len(native.onWindowOpened), 1)
+        pending = []
+        module.BigWorld = types.SimpleNamespace(callback=lambda delay, fn: pending.append(fn), screenHeight=lambda: 1080)
+        frames = []
+        module._preview_model = lambda: types.SimpleNamespace(show=frames.append)
+        module.SETTINGS.update(offset_x_arcade=0.15, decimal_dispersion=5)
+        module.save_config()
+        with open(module.CONFIG_RELATIVE_PATH, 'rb') as config:
+            before = config.read()
+        native.onWindowOpened[0]()
+        pending.pop()()
+        initial = frames[-1]
+        for style, size, color in module._HUD_PRESETS:
+            native.button(module.MOD_ID, 'hud_presets', None, style)
+            self.assertEqual((frames[-1]['style'], frames[-1]['size'], frames[-1]['color']), (style, size, '#' + color))
+        native.setControlValue(module.MOD_ID, 'text_color_hex', '#2143af')
+        native.setControlValue(module.MOD_ID, 'font_size', 40)
+        self.assertEqual(frames[-1]['size'], 48)
+        self.assertEqual(frames[-1]['color'], '#2143AF')
+        with open(module.CONFIG_RELATIVE_PATH, 'rb') as config:
+            self.assertEqual(config.read(), before)
+        native.onWindowClosed[0]()
+        native.onWindowOpened[0]()
+        pending.pop()()
+        self.assertEqual(frames[-1], initial)
+        native.callbacks[module.MOD_ID](module.MOD_ID, native.draft)
+        module.load_config()
+        self.assertEqual(module.SETTINGS['hud_style'], 'Arc')
+        self.assertEqual(module.SETTINGS['text_color_hex'], '2143AF')
+        self.assertEqual(module.SETTINGS['font_size'], 48)
+        self.assertEqual(module.SETTINGS['offset_x_arcade'], 0.15)
+        self.assertEqual(module.SETTINGS['decimal_dispersion'], 5)
+        module.fini()
+        self.assertIsNone(native.live)
+        self.assertFalse(native.onWindowOpened)
+
+    def test_profile_actions_roundtrip_only_appearance_and_reject_bad_imports(self):
+        m = self.load()
+        m.SETTINGS.update(offset_y_arcade=0.3, offset_x_sniper=-0.15, disable_dragging=True)
+        changes = {}
+        api = types.SimpleNamespace(setControlValue=lambda linkage, key, val: changes.update({key: val}))
+        preview = m._MenuPreview(api)
+        preview.draft = m.SETTINGS.copy()
+        preview.changed(m.MOD_ID, {'hud_style': 4, 'time_alpha': 0.53, 'time_size': 15, 'slot': 1,
+                                    'show_seconds': False, 'animations': False, 'time_color': 'C9DAED'})
+        def action(row, name):
+            preview.preset(m.MOD_ID, row, None, name)
+        action('slot_actions', 'save')
+        action('io', 'export')
+        action('sniper', 'capture')
+        self.assertEqual(m.SETTINGS['sniper_profile']['hud_style'], 'Ribbon')
+        self.assertEqual(m.SETTINGS['sniper_profile']['time_size'], 23)
+        self.assertNotIn('offset_x_sniper', m._read_profile(2))
+        self.assertEqual(m._read_profile(), m._read_profile(2))
+        preview.changed(m.MOD_ID, {'hud_style': 1, 'time_size': 0, 'animations': True})
+        for row, name in [('slot_actions', 'load'), ('io', 'import'), ('sniper', 'load')]:
+            changes.clear()
+            action(row, name)
+            self.assertEqual(changes, {'hud_style': 4, 'time_size': 15, 'animations': False})
+        self.assertEqual(m.SETTINGS['offset_x_sniper'], -0.15)
+        self.assertEqual(m.SETTINGS['offset_y_arcade'], 0.3)
+        self.assertTrue(m.SETTINGS['disable_dragging'])
+        changes.clear()
+        for content in ('{', '[]', '{"version":1,"appearance":{"font_size":999}}', '{"version":2}'):
+            with open(m._profile_path(), 'w') as stream:
+                stream.write(content)
+            action('io', 'import')
+            self.assertEqual(preview.message, m._TEXT['empty'])
+            self.assertFalse(changes)
+        action('sniper', 'link')
+        action('reset_position', 'reset_position')
+        m.load_config()
+        self.assertIsNone(m.SETTINGS['sniper_profile'])
+        self.assertTrue(all(m.SETTINGS[k] == 0 for k in m.POSITION_SETTING_KEYS))
+
     def test_native_panel_owns_settings_when_both_menus_are_installed(self):
         native = _SettingsMenu({'disable_dragging': True, 'show_aim_time': False})
         legacy = _SettingsMenu({'show_aim_time': True})

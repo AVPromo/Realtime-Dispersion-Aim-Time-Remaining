@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HUD appearance</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <header>
+    <h1>HUD appearance</h1>
+    <p>Tune the readout on the stage, then drag it into place.</p>
+  </header>
+  <main>
+    <section class="stage" id="stage" aria-label="Preview">
+      <div class="reticle" aria-hidden="true"></div>
+      <canvas id="hud" draggable="false" aria-label="HUD readout"></canvas>
+    </section>
+    <form class="panel" id="panel" autocomplete="off">
+      <fieldset>
+        <legend>Style</legend>
+        <div class="segment">
+          <div>
+            <input id="style-minimal" type="radio" name="style" value="Minimal" checked>
+            <label for="style-minimal">Minimal</label>
+          </div>
+          <div>
+            <input id="style-classic" type="radio" name="style" value="Classic">
+            <label for="style-classic">Classic</label>
+          </div>
+          <div>
+            <input id="style-arc" type="radio" name="style" value="Arc">
+            <label for="style-arc">Arc</label>
+          </div>
+          <div>
+            <input id="style-bracket" type="radio" name="style" value="Bracket">
+            <label for="style-bracket">Bracket</label>
+          </div>
+          <div>
+            <input id="style-ribbon" type="radio" name="style" value="Ribbon">
+            <label for="style-ribbon">Ribbon</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sample</legend>
+        <label class="switch">
+          <span>Live sample</span>
+          <input id="live" type="checkbox" checked>
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <p class="hint">Turn it off to use the dispersion and aim time below.</p>
+        <div class="depend" id="manual-sample">
+          <div class="field">
+            <label id="dispersion-label" for="dispersion">Dispersion</label>
+            <div class="pair">
+              <input id="dispersion-range" type="range" min="0" max="5" step="0.001" value="0.327" aria-labelledby="dispersion-label">
+              <input id="dispersion" type="number" min="0" max="5" step="0.001" value="0.327" inputmode="decimal" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label id="seconds-label" for="seconds">Aim time</label>
+            <div class="pair">
+              <input id="seconds-range" type="range" min="0" max="20" step="0.01" value="1.24" aria-labelledby="seconds-label">
+              <input id="seconds" type="number" min="0" max="20" step="0.01" value="1.24" inputmode="decimal" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label id="dispersion-decimals-label" for="dispersion-decimals">Dispersion decimals</label>
+          <div class="pair">
+            <input id="dispersion-decimals-range" type="range" min="0" max="6" step="1" value="3" aria-labelledby="dispersion-decimals-label">
+            <input id="dispersion-decimals" type="number" min="0" max="6" step="1" value="3" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="dispersion-suffix">Dispersion suffix</label>
+          <input id="dispersion-suffix" type="text" value="" maxlength="8" spellcheck="false" autocomplete="off" autocapitalize="off">
+        </div>
+        <div class="field">
+          <label id="time-decimals-label" for="time-decimals">Aim time decimals</label>
+          <div class="pair">
+            <input id="time-decimals-range" type="range" min="0" max="4" step="1" value="2" aria-labelledby="time-decimals-label">
+            <input id="time-decimals" type="number" min="0" max="4" step="1" value="2" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="time-suffix">Aim time suffix</label>
+          <input id="time-suffix" type="text" value="s" maxlength="8" spellcheck="false" autocomplete="off" autocapitalize="off">
+        </div>
+        <label class="switch">
+          <span>Show dispersion</span>
+          <input id="show-dispersion" type="checkbox" checked>
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <label class="switch">
+          <span>Show aim time</span>
+          <input id="show-time" type="checkbox" checked>
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <div class="field">
+          <div class="field-head">
+            <span id="progress-label">Progress</span>
+            <output id="progress-out" aria-labelledby="progress-label">0.446</output>
+          </div>
+          <p class="hint">Indicator fill is 1 / (1 + seconds).</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Type</legend>
+        <div class="field">
+          <span class="field-label" id="font-label">Font</span>
+          <div class="segment" role="radiogroup" aria-labelledby="font-label">
+            <div>
+              <input id="font-sans" type="radio" name="font" value="Sans" checked>
+              <label for="font-sans">Sans</label>
+            </div>
+            <div>
+              <input id="font-condensed" type="radio" name="font" value="Condensed">
+              <label for="font-condensed">Condensed</label>
+            </div>
+            <div>
+              <input id="font-mono" type="radio" name="font" value="Mono">
+              <label for="font-mono">Mono</label>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label id="weight-label" for="weight">Weight</label>
+          <div class="pair">
+            <input id="weight-range" type="range" min="400" max="700" step="100" value="600" aria-labelledby="weight-label">
+            <input id="weight" type="number" min="400" max="700" step="100" value="600" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label id="size-label" for="size">Size</label>
+          <div class="pair">
+            <input id="size-range" type="range" min="8" max="48" step="1" value="24" aria-labelledby="size-label">
+            <input id="size" type="number" min="8" max="48" step="1" value="24" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label id="color-label" for="color-text">Text color</label>
+          <div class="color-pair">
+            <input id="color" type="color" value="#EBF8FF" aria-labelledby="color-label">
+            <input id="color-text" class="hex" type="text" value="#EBF8FF" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters">
+          </div>
+        </div>
+        <div class="field">
+          <label id="alpha-label" for="alpha">Opacity</label>
+          <div class="pair">
+            <input id="alpha-range" type="range" min="0" max="1" step="0.01" value="1" aria-labelledby="alpha-label">
+            <input id="alpha" type="number" min="0" max="1" step="0.01" value="1" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Layout</legend>
+        <div class="segment">
+          <div>
+            <input id="layout-auto" type="radio" name="layout" value="Auto" checked>
+            <label for="layout-auto">Auto</label>
+          </div>
+          <div>
+            <input id="layout-vertical" type="radio" name="layout" value="Vertical">
+            <label for="layout-vertical">Vertical</label>
+          </div>
+          <div>
+            <input id="layout-horizontal" type="radio" name="layout" value="Horizontal">
+            <label for="layout-horizontal">Horizontal</label>
+          </div>
+        </div>
+        <p class="hint">Auto puts Arc and Ribbon on one row and stacks the others.</p>
+        <label class="switch">
+          <span>Reverse order</span>
+          <input id="reverse" type="checkbox">
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <p class="hint">Shows aim time first.</p>
+        <div class="field">
+          <label id="spacing-label" for="spacing">Row spacing</label>
+          <div class="pair">
+            <input id="spacing-range" type="range" min="0" max="0.2" step="0.005" value="0.02" aria-labelledby="spacing-label">
+            <input id="spacing" type="number" min="0" max="0.2" step="0.005" value="0.02" inputmode="decimal" autocomplete="off">
+          </div>
+          <p class="hint">Fraction of the stage height between stacked rows.</p>
+        </div>
+        <div class="field">
+          <label id="label-gap-label" for="label-gap">Label gap</label>
+          <div class="pair">
+            <input id="label-gap-range" type="range" min="0" max="32" step="1" value="6" aria-labelledby="label-gap-label">
+            <input id="label-gap" type="number" min="0" max="32" step="1" value="6" inputmode="numeric" autocomplete="off">
+          </div>
+          <p class="hint">Pixels between a value and its caption.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Time appearance</legend>
+        <label class="switch">
+          <span>Separate time styling</span>
+          <input id="split" type="checkbox">
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <p class="hint">Size, color, weight, and opacity used only for aim time.</p>
+        <div class="depend" id="time-style">
+          <div class="field">
+            <label id="time-size-label" for="time-size">Time size</label>
+            <div class="pair">
+              <input id="time-size-range" type="range" min="8" max="48" step="1" value="24" aria-labelledby="time-size-label">
+              <input id="time-size" type="number" min="8" max="48" step="1" value="24" inputmode="numeric" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label id="time-color-label" for="time-color-text">Time color</label>
+            <div class="color-pair">
+              <input id="time-color" type="color" value="#EBF8FF" aria-labelledby="time-color-label">
+              <input id="time-color-text" class="hex" type="text" value="#EBF8FF" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters">
+            </div>
+          </div>
+          <div class="field">
+            <label id="time-weight-label" for="time-weight">Time weight</label>
+            <div class="pair">
+              <input id="time-weight-range" type="range" min="400" max="700" step="100" value="600" aria-labelledby="time-weight-label">
+              <input id="time-weight" type="number" min="400" max="700" step="100" value="600" inputmode="numeric" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label id="time-alpha-label" for="time-alpha">Time opacity</label>
+            <div class="pair">
+              <input id="time-alpha-range" type="range" min="0" max="1" step="0.01" value="1" aria-labelledby="time-alpha-label">
+              <input id="time-alpha" type="number" min="0" max="1" step="0.01" value="1" inputmode="decimal" autocomplete="off">
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Shadow</legend>
+        <label class="switch">
+          <span>Shadow</span>
+          <input id="shadow" type="checkbox">
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <div class="field">
+          <label id="shadow-alpha-label" for="shadow-alpha">Shadow opacity</label>
+          <div class="pair">
+            <input id="shadow-alpha-range" type="range" min="0" max="1" step="0.01" value="0.45" aria-labelledby="shadow-alpha-label">
+            <input id="shadow-alpha" type="number" min="0" max="1" step="0.01" value="0.45" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Outline</legend>
+        <div class="field">
+          <label id="outline-label" for="outline-text">Outline color</label>
+          <div class="color-pair">
+            <input id="outline" type="color" value="#10181C" aria-labelledby="outline-label">
+            <input id="outline-text" class="hex" type="text" value="#10181C" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters">
+          </div>
+        </div>
+        <div class="field">
+          <label id="outline-width-label" for="outline-width">Outline width</label>
+          <div class="pair">
+            <input id="outline-width-range" type="range" min="0" max="8" step="1" value="3" aria-labelledby="outline-width-label">
+            <input id="outline-width" type="number" min="0" max="8" step="1" value="3" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label id="outline-alpha-label" for="outline-alpha">Outline opacity</label>
+          <div class="pair">
+            <input id="outline-alpha-range" type="range" min="0" max="1" step="0.01" value="1" aria-labelledby="outline-alpha-label">
+            <input id="outline-alpha" type="number" min="0" max="1" step="0.01" value="1" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Indicator</legend>
+        <div class="field">
+          <label id="accent-label" for="accent-text">Accent</label>
+          <div class="color-pair">
+            <input id="accent" type="color" value="#A1FFCF" aria-labelledby="accent-label">
+            <input id="accent-text" class="hex" type="text" value="#A1FFCF" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters">
+          </div>
+        </div>
+        <label class="switch">
+          <span>Use state colors</span>
+          <input id="state-colors" type="checkbox">
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <p class="hint">Uses the ready color when aim time reaches zero, and the moving color before that.</p>
+        <div class="depend" id="state-look">
+          <div class="field">
+            <label id="ready-label" for="ready-text">Ready color</label>
+            <div class="color-pair">
+              <input id="ready" type="color" value="#A1FFCF" aria-labelledby="ready-label">
+              <input id="ready-text" class="hex" type="text" value="#A1FFCF" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters">
+            </div>
+          </div>
+          <div class="field">
+            <label id="moving-label" for="moving-text">Moving color</label>
+            <div class="color-pair">
+              <input id="moving" type="color" value="#FFDA88" aria-labelledby="moving-label">
+              <input id="moving-text" class="hex" type="text" value="#FFDA88" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters">
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Motion</legend>
+        <label class="switch">
+          <span>Animate changes</span>
+          <input id="animations" type="checkbox" checked>
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <p class="hint">Eases color, progress, and visibility. The live sample updates immediately.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Position</legend>
+        <div class="field-head">
+          <span id="x-label">Horizontal</span>
+          <output id="x-out" aria-labelledby="x-label">0.0000</output>
+        </div>
+        <div class="field-head">
+          <span id="y-label">Vertical</span>
+          <output id="y-out" aria-labelledby="y-label">0.0000</output>
+        </div>
+        <p class="hint">Drag the readout. Down is positive.</p>
+        <button type="button" id="reset">Reset position</button>
+      </fieldset>
+    </form>
+  </main>
+  <script src="../resources/gameface/gui/gameface/mods/caphhhHud/draw.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

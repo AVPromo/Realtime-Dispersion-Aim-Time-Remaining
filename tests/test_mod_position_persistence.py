@@ -267,6 +267,139 @@ class LocalizationTests(unittest.TestCase):
         self.assertIn('1.25 сек</font>', labels['caphhhAimTimeLabel']['text'])
 
 
+class GamefaceTests(unittest.TestCase):
+    def setUp(self):
+        mod, temp_dir = load_mod_module()
+        self.addCleanup(temp_dir.cleanup)
+        self.mod = mod
+        self.hud = mod.RENDERER
+        self.now = 0
+        self.labels = []
+        self.windows = []
+        self.frames = []
+        mod.GUI = SimpleNamespace(Text=lambda _: SimpleNamespace(), addRoot=self.labels.append,
+                                  delRoot=self.labels.remove)
+        self.handler = SimpleNamespace(ctrlModeName='arcade')
+        mod.BigWorld = SimpleNamespace(screenWidth=lambda: 1920, screenHeight=lambda: 1080,
+                                       time=lambda: self.now, player=lambda: SimpleNamespace(inputHandler=self.handler))
+        test = self
+
+        class Native(mod._GamefaceHud):
+            def __init__(self, owner):
+                self.owner = owner
+                self.last_layout = self.last_sample = self.bounds = None
+                self.deadline = test.now + 5
+                self.scale = SimpleNamespace(get=lambda: 1.5)
+                self.model = SimpleNamespace(publish=lambda layout, sample: test.frames.append((layout, sample)))
+                self.window = SimpleNamespace(load=lambda: test.windows.append(self))
+
+            def close(self):
+                self.owner = None
+                test.windows.remove(self)
+
+        mod._GamefaceHud = Native
+        self.bounds = dict(left=900, right=1020, top=525, bottom=580)
+
+    def test_native_first_frame_replaces_legacy_and_drives_hit_testing(self):
+        self.mod.SETTINGS.update(offset_x_sniper=0.25, offset_y_sniper=-0.1)
+        self.hud.update(0.127, 1.25)
+        self.assertEqual(self.labels[1].text, '1.25s')
+        self.windows[0]._frame(self.bounds)
+        self.assertFalse(self.labels)
+        self.assertTrue(self.hud.is_point_over_hud(950, 540))
+        self.assertFalse(self.hud.is_point_over_hud(1100, 540))
+        self.hud.update(0.1271, 1.251)
+        self.assertEqual(len(self.frames), 1)
+        self.handler.ctrlModeName = 'sniper'
+        self.hud.update(0.127, 1.25)
+        layout, values = self.frames[-1]
+        self.assertEqual((layout['x'], layout['y'], layout['scale']), (0.25, -0.1, 1.5))
+        self.assertEqual(values, ('0.127', '1.25s'))
+        self.assertFalse(self.labels)
+
+    def test_sniper_snapshot_has_independent_units_layout_and_time_style(self):
+        m = self.mod
+        profile = m._appearance(m.SETTINGS)
+        profile.update(hud_style='Bracket', hud_layout='Horizontal', reverse_order=True,
+                       show_meters=True, show_seconds=False, decimal_aim_time=0, split_time=True,
+                       time_size=35, time_color='EFAC10', time_weight=700, time_alpha=0.35)
+        m.SETTINGS['sniper_profile'] = profile
+        self.hud.update(0.327, 1.24)
+        self.windows[0]._frame(self.bounds)
+        self.handler.ctrlModeName = 'sniper'
+        self.hud.update(0.327, 1.24)
+        layout, sample = self.frames[-1]
+        self.assertEqual(sample, ('0.327 m', '1'))
+        self.assertEqual((layout['style'], layout['layout'], layout['reverse']), ('Bracket', 'Horizontal', True))
+        self.assertEqual((layout['timeSize'], layout['timeWeight'], layout['timeAlpha'], layout['timeColor']),
+                         (35, 700, 0.35, '#EFAC10'))
+        self.handler.ctrlModeName = 'arcade'
+        self.hud.update(0.327, 1.24)
+        self.assertEqual(self.frames[-1][1], ('0.327', '1.24s'))
+        self.assertEqual(self.frames[-1][0]['style'], 'Minimal')
+
+    def test_older_config_preserves_precision_and_rejects_malformed_appearance(self):
+        m = self.mod
+        s = m.sanitize_settings(dict(font_size=27, decimal_dispersion=6, offset_x_sniper=0.31,
+                                     outline_width=100, time_alpha=-1, font_weight=999,
+                                     time_color='bad', preview_scene='Snow', sniper_profile={'offset_x_arcade': 0.2}))
+        self.assertNotIn('preview_scene', s)
+        self.assertEqual((s['font_size'], s['decimal_dispersion'], s['offset_x_sniper']), (27, 6, 0.31))
+        self.assertEqual((s['outline_width'], s['time_alpha'], s['font_weight']), (8, 0, 600))
+        self.assertEqual(s['time_color'], 'EBF8FF')
+        self.assertIsNone(s['sniper_profile'])
+
+    def test_timeout_keeps_current_values_until_next_vehicle(self):
+        self.hud.update(0.4, 1.0)
+        late = self.windows[0]
+        self.now = 6
+        self.hud.update(0.3, 0.6)
+        late._frame(self.bounds)
+        self.hud.update(0.2, 0.1)
+        self.assertFalse(self.windows)
+        self.assertEqual(self.labels[1].text, '0.10s')
+        self.hud.destroy()
+        self.hud.update(0.35, 0.5)
+        self.assertEqual(self.frames[-1][1], ('0.350', '0.50s'))
+
+    def test_hidden_interface_and_death_reject_late_frames(self):
+        self.hud.update(0.3, 1.0)
+        old = self.windows[0]
+        old._frame(self.bounds)
+        self.hud.on_visibility(SimpleNamespace(ctx={'visible': False}))
+        self.hud.update(0.4, 2.0)
+        self.assertIsNone(self.frames[-1][1])
+        self.assertFalse(self.labels)
+        self.assertFalse(self.hud.is_point_over_hud(960, 540))
+        self.hud.on_visibility(SimpleNamespace(ctx={'visible': True}))
+        self.hud.update(0.4, 2.0)
+        self.assertEqual(self.frames[-1][1], ('0.400', '2.00s'))
+        self.assertFalse(self.labels)
+        new = self.windows[0]
+        self.mod._clear_own_vehicle_hud()
+        new._frame({'failed': True})
+        self.assertFalse(self.labels)
+        self.assertFalse(self.windows)
+
+    def test_draw_failure_restores_latest_sample_and_style_survives_reload(self):
+        self.mod.on_settings_changed(self.mod.MOD_ID, {'hud_style': 2, 'show_dispersion': False})
+        self.mod.load_config()
+        self.hud.update(0.1, 0.75)
+        self.assertEqual(self.frames[0][0]['style'], 'Arc')
+        self.assertEqual(self.frames[0][1], ('', '0.75s'))
+        native = self.windows[0]
+        native._frame(self.bounds)
+        self.hud.update(0.1, 0.31)
+        native._frame({'failed': True})
+        self.assertFalse(self.windows)
+        self.assertEqual(self.labels[1].text, '0.31s')
+        self.assertFalse(self.labels[0].visible)
+        self.mod.on_settings_changed(self.mod.MOD_ID, {'hud_style': 'invalid', 'show_aim_time': False})
+        self.hud.update(0.1, 0.0)
+        self.assertEqual(self.mod.SETTINGS['hud_style'], 'Minimal')
+        self.assertFalse(self.labels[1].visible)
+
+
 class HudDragTests(unittest.TestCase):
     def setUp(self):
         self.module, temp_dir = load_mod_module()

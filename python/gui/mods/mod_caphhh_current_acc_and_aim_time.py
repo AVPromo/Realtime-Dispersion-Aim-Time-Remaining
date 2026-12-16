@@ -44,6 +44,11 @@ except ImportError:
     InputHandler = None
 
 try:
+    from gui.shared import g_eventBus, EVENT_BUS_SCOPE, events
+except ImportError:
+    g_eventBus = None
+
+try:
     import Keys
 except ImportError:
     Keys = None
@@ -122,7 +127,10 @@ _LOCALIZATION = {
         'mod_desc': 'Shows realtime dispersion and aim time remaining near the crosshair.',
         'text_color_hex_tip': 'RGB color of the HUD text (use Text alpha for opacity).',
         'text_alpha_tip': 'Opacity ranges from 0 (invisible) to 1 (fully opaque).',
-        'text_shadow_tip': 'Draw a dark offset copy behind the text (Gambiter HUD only).',
+        'hud_style': 'HUD style (Gameface)',
+        'hud_presets': 'Presets',
+        'hud_preview': 'Preview',
+        'text_shadow_tip': 'Draw a dark offset copy behind the text.',
         'text_shadow_alpha_tip': 'Shadow opacity ranges from 0 (invisible) to 1 (strongest).',
     },
     'zh_cn': {
@@ -145,7 +153,10 @@ _LOCALIZATION = {
         'mod_desc': '在准星附近实时显示当前散布和剩余缩圈时间。',
         'text_color_hex_tip': '设置文字的 RGB 颜色。不透明度可单独调整。',
         'text_alpha_tip': '0 表示完全透明，1 表示完全不透明。',
-        'text_shadow_tip': '在文字后方绘制深色阴影（仅适用于 Gambiter HUD）。',
+        'hud_style': 'HUD 样式（Gameface）',
+        'hud_presets': '外观预设',
+        'hud_preview': '实时预览',
+        'text_shadow_tip': '在文字后方绘制深色阴影。',
         'text_shadow_alpha_tip': '0 表示隐藏阴影，1 表示阴影最深。',
     },
     'zh_tw': {
@@ -168,7 +179,10 @@ _LOCALIZATION = {
         'mod_desc': '在準星附近即時顯示目前的擴散值和剩餘瞄準時間。',
         'text_color_hex_tip': '設定文字的 RGB 顏色。不透明度可單獨調整。',
         'text_alpha_tip': '0 表示完全透明，1 表示完全不透明。',
-        'text_shadow_tip': '在文字後方繪製深色陰影（僅適用於 Gambiter HUD）。',
+        'hud_style': 'HUD 樣式（Gameface）',
+        'hud_presets': '外觀預設',
+        'hud_preview': '即時預覽',
+        'text_shadow_tip': '在文字後方繪製深色陰影。',
         'text_shadow_alpha_tip': '0 表示隱藏陰影，1 表示陰影最深。',
     },
     'ru': {
@@ -191,7 +205,10 @@ _LOCALIZATION = {
         'mod_desc': 'Показывает разброс в реальном времени и оставшееся время сведения около прицела.',
         'text_color_hex_tip': 'Цвет текста в формате RGB. Непрозрачность настраивается отдельно.',
         'text_alpha_tip': 'От 0 (невидимый текст) до 1 (полностью непрозрачный).',
-        'text_shadow_tip': 'Добавляет тёмную тень за текстом (только Gambiter HUD).',
+        'hud_style': 'Стиль интерфейса (Gameface)',
+        'hud_presets': 'Наборы',
+        'hud_preview': 'Предпросмотр',
+        'text_shadow_tip': 'Добавляет тёмную тень за текстом.',
         'text_shadow_alpha_tip': 'От 0 (без тени) до 1 (максимальная непрозрачность).',
     },
     'uk': {
@@ -214,7 +231,10 @@ _LOCALIZATION = {
         'mod_desc': 'Показує розкид у реальному часі та залишок часу зведення біля прицілу.',
         'text_color_hex_tip': 'Колір тексту в RGB. Непрозорість налаштовується окремо.',
         'text_alpha_tip': 'Від 0 (невидимий текст) до 1 (повністю непрозорий).',
-        'text_shadow_tip': 'Додає темну тінь за текстом (лише Gambiter HUD).',
+        'hud_style': 'Стиль інтерфейсу (Gameface)',
+        'hud_presets': 'Набори',
+        'hud_preview': 'Попередній перегляд',
+        'text_shadow_tip': 'Додає темну тінь за текстом.',
         'text_shadow_alpha_tip': 'Від 0 (без тіні) до 1 (максимальна непрозорість).',
     },
     'de': {
@@ -237,7 +257,10 @@ _LOCALIZATION = {
         'mod_desc': 'Zeigt die aktuelle Streuung und verbleibende Zielzeit am Fadenkreuz an.',
         'text_color_hex_tip': 'RGB-Textfarbe. Die Deckkraft wird separat eingestellt.',
         'text_alpha_tip': 'Von 0 (unsichtbar) bis 1 (vollständig deckend).',
-        'text_shadow_tip': 'Dunklen Schatten hinter dem Text anzeigen (nur Gambiter HUD).',
+        'hud_style': 'HUD-Stil (Gameface)',
+        'hud_presets': 'Vorlagen',
+        'hud_preview': 'Vorschau',
+        'text_shadow_tip': 'Dunklen Schatten hinter dem Text anzeigen.',
         'text_shadow_alpha_tip': 'Von 0 (kein Schatten) bis 1 (maximale Deckkraft).',
     },
     'pl': {
@@ -260,7 +283,10 @@ _LOCALIZATION = {
         'mod_desc': 'Pokazuje rozrzut w czasie rzeczywistym i pozostały czas celowania obok celownika.',
         'text_color_hex_tip': 'Kolor tekstu w formacie RGB. Krycie ustawia się osobno.',
         'text_alpha_tip': 'Od 0 (tekst niewidoczny) do 1 (pełne krycie).',
-        'text_shadow_tip': 'Dodaje ciemny cień za tekstem (tylko Gambiter HUD).',
+        'hud_style': 'Styl HUD (Gameface)',
+        'hud_presets': 'Zestawy',
+        'hud_preview': 'Podgląd',
+        'text_shadow_tip': 'Dodaje ciemny cień za tekstem.',
         'text_shadow_alpha_tip': 'Od 0 (brak cienia) do 1 (pełne krycie).',
     },
     'fr': {
@@ -283,7 +309,10 @@ _LOCALIZATION = {
         'mod_desc': 'Affiche la dispersion en temps réel et le temps de visée restant près du réticule.',
         'text_color_hex_tip': 'Couleur RVB du texte. L’opacité se règle séparément.',
         'text_alpha_tip': 'De 0 (invisible) à 1 (opaque).',
-        'text_shadow_tip': 'Ajoute une ombre sombre derrière le texte (Gambiter HUD uniquement).',
+        'hud_style': 'Style du HUD (Gameface)',
+        'hud_presets': 'Préréglages',
+        'hud_preview': 'Aperçu',
+        'text_shadow_tip': 'Ajoute une ombre sombre derrière le texte.',
         'text_shadow_alpha_tip': 'De 0 (sans ombre) à 1 (opacité maximale).',
     },
     'cs': {
@@ -306,7 +335,10 @@ _LOCALIZATION = {
         'mod_desc': 'Zobrazuje rozptyl v reálném čase a zbývající čas zaměření poblíž zaměřovače.',
         'text_color_hex_tip': 'Barva textu v RGB. Krytí se nastavuje samostatně.',
         'text_alpha_tip': 'Od 0 (neviditelný text) do 1 (plné krytí).',
-        'text_shadow_tip': 'Přidá tmavý stín za text (pouze Gambiter HUD).',
+        'hud_style': 'Styl HUD (Gameface)',
+        'hud_presets': 'Předvolby',
+        'hud_preview': 'Náhled',
+        'text_shadow_tip': 'Přidá tmavý stín za text.',
         'text_shadow_alpha_tip': 'Od 0 (bez stínu) do 1 (plné krytí).',
     },
     'es': {
@@ -329,11 +361,61 @@ _LOCALIZATION = {
         'mod_desc': 'Muestra la dispersión en tiempo real y el tiempo de apuntado restante cerca de la retícula.',
         'text_color_hex_tip': 'Color RGB del texto. La opacidad se ajusta por separado.',
         'text_alpha_tip': 'De 0 (invisible) a 1 (opaco).',
-        'text_shadow_tip': 'Añade una sombra oscura detrás del texto (solo Gambiter HUD).',
+        'hud_style': 'Estilo del HUD (Gameface)',
+        'hud_presets': 'Ajustes',
+        'hud_preview': 'Vista previa',
+        'text_shadow_tip': 'Añade una sombra oscura detrás del texto.',
         'text_shadow_alpha_tip': 'De 0 (sin sombra) a 1 (opacidad máxima).',
     },
 }
 
+
+_APPEARANCE_LANGUAGES = ('en', 'zh_cn', 'zh_tw', 'ru', 'uk', 'de', 'pl', 'fr', 'cs', 'es')
+_APPEARANCE_LABELS = {
+    'type_tab': 'Typography|文字|文字|Текст|Текст|Schrift|Tekst|Texte|Písmo|Texto',
+    'layout_tab': 'Layout|布局|版面|Размещение|Розміщення|Layout|Układ|Disposition|Rozvržení|Diseño',
+    'color_tab': 'Colors|配色|配色|Цвета|Кольори|Farben|Kolory|Couleurs|Barvy|Colores',
+    'profiles_tab': 'Profiles|预设与视角|預設與視角|Профили|Профілі|Profile|Profile|Profils|Profily|Perfiles',
+    'general_tab': 'General|通用|一般|Общие|Загальні|Allgemein|Ogólne|Général|Obecné|General',
+    'font_family': 'Typeface|字体|字型|Шрифт|Шрифт|Schriftart|Krój pisma|Police|Písmo|Fuente',
+    'font_weight': 'Weight|字重|字重|Насыщенность|Насиченість|Schriftstärke|Grubość|Graisse|Tloušťka|Grosor',
+    'split_time': 'Separate time appearance|独立设置时间文字|獨立設定時間文字|Отдельный вид времени|Окремий вигляд часу|Zeit separat gestalten|Osobny wygląd czasu|Style du temps distinct|Samostatný styl času|Estilo del tiempo aparte',
+    'time_size': 'Time size|时间字号|時間字號|Размер времени|Розмір часу|Zeit: Größe|Rozmiar czasu|Taille du temps|Velikost času|Tamaño del tiempo',
+    'time_weight': 'Time weight|时间字重|時間字重|Толщина времени|Товщина часу|Zeit: Stärke|Grubość czasu|Graisse du temps|Tloušťka času|Grosor del tiempo',
+    'time_color': 'Time color|时间颜色|時間顏色|Цвет времени|Колір часу|Zeit: Farbe|Kolor czasu|Couleur du temps|Barva času|Color del tiempo',
+    'time_alpha': 'Time opacity|时间不透明度|時間不透明度|Плотность времени|Непрозорість часу|Zeit: Deckkraft|Krycie czasu|Opacité du temps|Krytí času|Opacidad del tiempo',
+    'show_seconds': 'Seconds unit|显示秒数单位|顯示秒數單位|Единица секунд|Одиниця секунд|Sekundeneinheit|Jednostka sekund|Unité des secondes|Jednotka sekund|Unidad de segundos',
+    'show_meters': 'Dispersion unit (m)|显示散布单位 (m)|顯示擴散單位 (m)|Единица разброса (м)|Одиниця розкиду (м)|Streuung in m|Rozrzut w m|Dispersion en m|Rozptyl v m|Dispersión en m',
+    'outline_color': 'Outline color|描边颜色|描邊顏色|Цвет обводки|Колір обведення|Konturfarbe|Kolor obrysu|Contour|Barva obrysu|Color del borde',
+    'outline_width': 'Outline width|描边粗细|描邊粗細|Толщина обводки|Товщина обведення|Konturstärke|Grubość obrysu|Épaisseur du contour|Tloušťka obrysu|Grosor del borde',
+    'outline_alpha': 'Outline opacity|描边不透明度|描邊不透明度|Плотность обводки|Непрозорість обведення|Konturdeckkraft|Krycie obrysu|Opacité du contour|Krytí obrysu|Opacidad del borde',
+    'animations': 'Smooth transitions|平滑过渡|平滑過渡|Плавные переходы|Плавні переходи|Übergänge|Płynne przejścia|Transitions|Přechody|Transiciones',
+    'state_colors': 'Override text and rail by state|按状态覆盖文字和指示条配色|依狀態覆蓋文字和指示條配色|Цвет по состоянию|Колір за станом|Statusfarben verwenden|Kolor według stanu|Couleurs selon l’état|Barvy podle stavu|Colores por estado',
+    'ready_color': 'At zero|归零颜色|歸零顏色|При нуле|На нулі|Bei Null|Przy zerze|À zéro|Při nule|En cero',
+    'moving_color': 'Counting down|倒计时颜色|倒數顏色|При отсчёте|Під час відліку|Beim Countdown|Odliczanie|Décompte|Odpočet|Cuenta atrás',
+    'accent_color': 'Indicator color|指示条颜色|指示條顏色|Цвет индикатора|Колір індикатора|Anzeigefarbe|Kolor wskaźnika|Couleur de la jauge|Barva ukazatele|Color del indicador',
+    'hud_layout': 'Arrangement|排列方向|排列方向|Направление|Напрямок|Ausrichtung|Kierunek|Orientation|Orientace|Orientación',
+    'reverse_order': 'Time first|时间在前|時間在前|Сначала время|Спочатку час|Zeit zuerst|Najpierw czas|Temps en premier|Nejdřív čas|Tiempo primero',
+    'label_gap': 'Label gap (px)|标签间距 (px)|標籤間距 (px)|Отступ (px)|Відступ (px)|Abstand (px)|Odstęp (px)|Écart (px)|Mezera (px)|Espacio (px)',
+    'reset_position': 'Center both views now|立即重置两个视角的位置|立即重設兩種視角位置|Оба вида в центр|Обидва види в центр|Beide zentrieren|Wyśrodkuj oba|Recentrer les deux|Vycentrovat oba|Centrar ambas vistas',
+    'preview_demo': 'Loop sample|循环演示|循環展示|Демонстрация|Демонстрація|Demo|Animacja|Démo|Ukázka|Demostración',
+    'slot': 'Personal slot|个人预设槽|個人預設欄|Слот|Слот|Speicherplatz|Miejsce|Emplacement|Pozice|Ranura',
+    'save': 'Store|保存|儲存|Запись|Запис|Sichern|Zapisz|Stocker|Uložit|Guardar',
+    'load': 'Recall|读取|讀取|Загрузить|Читати|Laden|Wczytaj|Charger|Načíst|Cargar',
+    'io': 'Share JSON|分享 JSON|分享 JSON|Файл JSON|Файл JSON|JSON-Datei|Plik JSON|Fichier JSON|Soubor JSON|Archivo JSON',
+    'import': 'Import|导入|匯入|Импорт|Імпорт|Import|Import|Importer|Import|Importar',
+    'export': 'Export|导出|匯出|Экспорт|Експорт|Export|Eksport|Exporter|Export|Exportar',
+    'sniper': 'Sniper appearance|狙击外观|狙擊外觀|Снайперский вид|Снайперський вид|Zielfernrohr|Widok snajperski|Vue sniper|Odstřelovač|Vista francotirador',
+    'capture': 'Capture|设为狙击|設為狙擊|Снять|Зняти|Kopieren|Kopiuj|Capturer|Převzít|Capturar',
+    'link': 'Link|跟随街机|跟隨街機|Связать|Зв’язати|Koppeln|Połącz|Lier|Spojit|Vincular',
+    'stored': 'Saved|已保存|已儲存|Сохранено|Збережено|Gespeichert|Zapisano|Enregistré|Uloženo|Guardado',
+    'empty': 'Empty or invalid|为空或格式不正确|空白或格式錯誤|Пусто или ошибка|Порожньо або помилка|Leer oder ungültig|Puste lub błędne|Vide ou invalide|Prázdné nebo chybné|Vacío o no válido',
+    'immediate': 'Store, export, center and sniper actions take effect immediately.|保存预设、导出、重置位置和狙击操作立即生效。|儲存預設、匯出、重設位置和狙擊操作立即生效。|Запись, экспорт, центр и прицел действуют сразу.|Запис, експорт, центр і приціл діють одразу.|Speichern, Export, Zentrieren und Visier gelten sofort.|Zapis, eksport, środek i celownik działają od razu.|Stockage, export, centrage et vue sniper sont immédiats.|Uložení, export, střed a zaměřovač platí ihned.|Guardar, exportar, centrar y configurar la mira son inmediatos.',
+}
+for _key, _labels in _APPEARANCE_LABELS.items():
+    for _lang, _translation in zip(_APPEARANCE_LANGUAGES, _labels.split('|')):
+        _LOCALIZATION[_lang][_key] = _translation
+del _APPEARANCE_LABELS, _key, _labels, _lang, _translation
 
 def _client_text():
     try:
@@ -599,7 +681,7 @@ def _drag_debug_log(message, force=False):
 
 MOD_ID = 'caphhh.realtimeDispersionAimTimeRemaining'
 MOD_NAME = 'Realtime Dispersion & Aim Time Remaining'
-MOD_VERSION = '1.3.0'
+MOD_VERSION = '2.0.0'
 CONFIG_FOLDER_NAME = 'RealtimeDispersion&AimTimeRemaining'
 CONFIG_RELATIVE_PATH = os.path.join('mods', 'configs', CONFIG_FOLDER_NAME, 'config.json')
 LEGACY_CONFIG_RELATIVE_PATHS = (
@@ -623,6 +705,30 @@ DEFAULT_SETTINGS = {
     'debug_aim_logging': False,
     'debug_drag_logging': False,
     'font_size': 24.0,
+    'hud_style': 'Minimal',
+    'font_family': 'Sans',
+    'font_weight': 600,
+    'split_time': False,
+    'time_size': 24,
+    'time_weight': 600,
+    'time_color': 'EBF8FF',
+    'time_alpha': 1,
+    'show_seconds': True,
+    'show_meters': False,
+    'outline_color': '10181C',
+    'outline_width': 3,
+    'outline_alpha': 1,
+    'animations': True,
+    'state_colors': False,
+    'ready_color': 'A1FFCF',
+    'moving_color': 'FFDA88',
+    'accent_color': 'A1FFCF',
+    'hud_layout': 'Auto',
+    'reverse_order': False,
+    'label_gap': 6,
+    'preview_demo': True,
+    'slot': 1,
+    'sniper_profile': None,
     'font_name': DEFAULT_FONT_CHOICES[1],
     'decimal_dispersion': 3,
     'decimal_aim_time': 2,
@@ -662,6 +768,13 @@ def _build_float_range(start, stop, step):
 
 
 SETTING_OPTIONS = {
+    'hud_style': ('Minimal', 'Classic', 'Arc', 'Bracket', 'Ribbon'),
+    'font_family': ('Sans', 'Condensed', 'Mono'),
+    'font_weight': (400, 500, 600, 700),
+    'time_weight': (400, 500, 600, 700),
+    'time_size': list(range(8, 49)),
+    'hud_layout': ('Auto', 'Vertical', 'Horizontal'),
+    'slot': (1, 2, 3),
     'font_size': [float(value) for value in range(8, 49)],
     'font_name': list(DEFAULT_FONT_CHOICES),
     'decimal_dispersion': [value for value in range(0, 7)],
@@ -672,7 +785,7 @@ SETTING_OPTIONS = {
     'offset_y_arcade': _build_float_range(-0.30, 0.30, 0.01),
     'offset_x_sniper': _build_float_range(-0.30, 0.30, 0.01),
     'offset_y_sniper': _build_float_range(-0.30, 0.30, 0.01),
-    'line_spacing': _build_float_range(0.00, 0.10, 0.005),
+    'line_spacing': _build_float_range(0.00, 0.20, 0.005),
     'display_update_interval': (
         0.0,
         1.0 / 120.0,
@@ -721,15 +834,16 @@ def _to_bool(value, default):
 
 def _to_float(value, default):
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        number = float(value)
+        return default if math.isnan(number) or math.isinf(number) else number
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
 def _to_int(value, default):
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
 
 
@@ -771,11 +885,34 @@ def _hex_string_to_rgb_three(value):
     return None
 
 
+_APPEARANCE_FLAGS = ('split_time', 'show_seconds', 'show_meters', 'animations', 'state_colors', 'reverse_order')
+_APPEARANCE_COLORS = ('time_color', 'outline_color', 'ready_color', 'moving_color', 'accent_color')
+_APPEARANCE_OPTIONS = ('hud_style', 'font_family', 'font_weight', 'time_weight', 'hud_layout')
+_APPEARANCE_SLIDERS = {'time_alpha': 1, 'outline_width': 8, 'outline_alpha': 1, 'label_gap': 32}
+_APPEARANCE_KEYS = (_APPEARANCE_FLAGS + _APPEARANCE_COLORS + _APPEARANCE_OPTIONS +
+                    tuple(_APPEARANCE_SLIDERS) + ('font_size', 'time_size', 'text_color_hex', 'text_alpha',
+                    'text_shadow', 'text_shadow_alpha', 'line_spacing', 'decimal_dispersion',
+                    'decimal_aim_time', 'show_dispersion', 'show_aim_time'))
+
+
+def _appearance(settings):
+    return {key: settings[key] for key in _APPEARANCE_KEYS}
+
+
+def _profile(raw):
+    # Profiles never include offsets, other profiles, or global controls.
+    if not isinstance(raw, dict) or not any(key in raw for key in _APPEARANCE_KEYS):
+        return None
+    clean = sanitize_settings({key: raw[key] for key in _APPEARANCE_KEYS if key in raw})
+    return _appearance(clean)
+
+
 def sanitize_settings(raw_settings):
     data = copy.deepcopy(DEFAULT_SETTINGS)
     raw_keys = set(raw_settings.keys()) if isinstance(raw_settings, dict) else set()
     if isinstance(raw_settings, dict):
         data.update(raw_settings)
+        data.pop('preview_scene', None)
 
     data['enabled'] = _to_bool(data.get('enabled'), DEFAULT_SETTINGS['enabled'])
     data['disable_dragging'] = _to_bool(data.get('disable_dragging'), DEFAULT_SETTINGS['disable_dragging'])
@@ -784,6 +921,19 @@ def sanitize_settings(raw_settings):
     data['debug_aim_logging'] = _to_bool(data.get('debug_aim_logging'), DEFAULT_SETTINGS['debug_aim_logging'])
     data['debug_drag_logging'] = _to_bool(data.get('debug_drag_logging'), DEFAULT_SETTINGS['debug_drag_logging'])
     data['font_size'] = _clamp(_to_float(data.get('font_size'), DEFAULT_SETTINGS['font_size']), 8.0, 48.0)
+    for key in _APPEARANCE_FLAGS + ('preview_demo',):
+        data[key] = _to_bool(data[key], DEFAULT_SETTINGS[key])
+    for key in _APPEARANCE_OPTIONS + ('slot',):
+        if data[key] not in SETTING_OPTIONS[key]:
+            data[key] = DEFAULT_SETTINGS[key]
+    for key in _APPEARANCE_COLORS:
+        rgb = _hex_string_to_rgb_three(data[key])
+        data[key] = _rgb_tuple_to_hex_upper(rgb) if rgb else DEFAULT_SETTINGS[key]
+    for key, maximum in _APPEARANCE_SLIDERS.items():
+        value = _to_float(data[key], DEFAULT_SETTINGS[key])
+        data[key] = _clamp(value, 0, maximum)
+    data['time_size'] = _clamp(_to_int(data['time_size'], DEFAULT_SETTINGS['time_size']), 8, 48)
+    data['sniper_profile'] = _profile(data['sniper_profile'])
     data['font_name'] = data.get('font_name')
     if data['font_name'] not in DEFAULT_FONT_CHOICES:
         data['font_name'] = DEFAULT_SETTINGS['font_name']
@@ -877,9 +1027,8 @@ def _get_active_offsets():
 def _set_offsets_for_keys(x_key, y_key, offset_x, offset_y):
     SETTINGS[x_key] = _clamp(_to_float(offset_x, SETTINGS.get(x_key, 0.0)), -0.5, 0.5)
     SETTINGS[y_key] = _clamp(_to_float(offset_y, SETTINGS.get(y_key, 0.0)), -0.5, 0.5)
-    # legacy mirror
-    SETTINGS['offset_x'] = SETTINGS[x_key]
-    SETTINGS['offset_y'] = SETTINGS[y_key]
+    SETTINGS['offset_x'] = SETTINGS['offset_x_arcade']
+    SETTINGS['offset_y'] = SETTINGS['offset_y_arcade']
 
 
 def _set_active_offsets(offset_x, offset_y):
@@ -1344,11 +1493,15 @@ class CrosshairTextRenderer(object):
             self.hide()
             return
 
+        profile = SETTINGS['sniper_profile'] if SETTINGS['sniper_profile'] and _is_sniper_mode() else SETTINGS
+        first, second = _hud_sample(profile, dispersion, aim_time_remaining)
         visible_texts = []
-        if SETTINGS['show_dispersion']:
-            visible_texts.append(('dispersion', ('%%.%df' % SETTINGS['decimal_dispersion']) % dispersion))
-        if SETTINGS['show_aim_time']:
-            visible_texts.append(('aim_time', ('%%.%df' % SETTINGS['decimal_aim_time']) % aim_time_remaining + _TEXT['sec_suffix']))
+        if first:
+            visible_texts.append(('dispersion', first))
+        if second:
+            visible_texts.append(('aim_time', second))
+        if profile['reverse_order']:
+            visible_texts.reverse()
 
         if not visible_texts:
             self.hide()
@@ -1379,7 +1532,201 @@ class CrosshairTextRenderer(object):
                 self._safe_set(self._aim_time_label, 'visible', False)
 
 
-RENDERER = CrosshairTextRenderer()
+def _canvas_settings(s):
+    return dict(style=s['hud_style'], size=s['font_size'], spacing=s['line_spacing'],
+                color='#' + s['text_color_hex'], alpha=s['text_alpha'], shadow=s['text_shadow'],
+                shadowAlpha=s['text_shadow_alpha'], font=s['font_family'], weight=s['font_weight'],
+                outline='#' + s['outline_color'], outlineWidth=s['outline_width'], outlineAlpha=s['outline_alpha'],
+                layout=s['hud_layout'], reverse=s['reverse_order'], labelGap=s['label_gap'],
+                animations=s['animations'], stateColors=s['state_colors'], readyColor='#' + s['ready_color'],
+                movingColor='#' + s['moving_color'], accent='#' + s['accent_color'], split=s['split_time'],
+                timeSize=s['time_size'], timeColor='#' + s['time_color'], timeWeight=s['time_weight'],
+                timeAlpha=s['time_alpha'])
+
+
+def _hud_sample(s, dispersion, remaining):
+    dispersion_text = ''
+    time_text = ''
+    if s['show_dispersion']:
+        dispersion_text = '%.*f' % (s['decimal_dispersion'], dispersion)
+        if s['show_meters']:
+            dispersion_text += ' m'
+    if s['show_aim_time']:
+        time_text = '%.*f' % (s['decimal_aim_time'], remaining)
+        if s['show_seconds']:
+            time_text += _TEXT['sec_suffix']
+    return dispersion_text, time_text
+
+
+class _GamefaceHud(object):
+    """One independent Wulf window per vehicle. Bind only after entering battle."""
+
+    def __init__(self, owner):
+        from frameworks.wulf import ViewModel, ViewSettings, WindowFlags, WindowLayer, WindowStatus
+        from gui.impl.gen import R
+        from gui.impl.pub import ViewImpl, WindowImpl
+        from helpers import dependency
+        from skeletons.account_helpers.settings_core import ISettingsCore
+
+        class HudModel(ViewModel):
+            __slots__ = ('onFrame',)
+
+            def _initialize(self):
+                super(HudModel, self)._initialize()
+                self._addStringProperty('layout')
+                self._addStringProperty('sample')
+                self.onFrame = self._addCommand('onFrame')
+
+            def publish(self, layout, sample):
+                with self.transaction():
+                    if layout is not None:
+                        self._setString(0, json.dumps(layout, separators=(',', ':')))
+                    self._setString(1, json.dumps(sample, separators=(',', ':')))
+
+        layout_id = R.mods.caphhhHud.views.DispersionHud()
+        if not layout_id:
+            raise ValueError('DispersionHud layout unavailable')
+        self.owner = owner
+        self.scale = dependency.instance(ISettingsCore).interfaceScale
+        self.model = HudModel(properties=2, commands=1)
+        content = ViewImpl(ViewSettings(layout_id, model=self.model))
+        self.window = WindowImpl(WindowFlags.WINDOW | WindowFlags.WINDOW_FULLSCREEN,
+                                 content=content, layer=WindowLayer.MARKER, name='CaphhhDispersionHud')
+        self.destroying = WindowStatus.DESTROYING
+        self.model.onFrame += self._frame
+        self.window.onStatusChanged += self._status
+        self.last_layout = None
+        self.last_sample = None
+        self.bounds = None
+        self.deadline = _now_display_clock() + 5.0
+
+    def _frame(self, args):
+        if self.owner is None or self.last_sample is None:
+            return
+        if args.get('failed'):
+            self.owner.fallback('Canvas draw failed')
+            return
+        if self.bounds is None:
+            self.owner.hide_legacy()
+            log('Renderer backend=Gameface')
+        self.bounds = (args['left'], args['top'], args['right'], args['bottom'])
+        self.deadline = None
+
+    def _status(self, status):
+        if self.owner is not None and status == self.destroying:
+            self.window = None
+            self.owner.fallback('window closed')
+
+    def close(self):
+        self.owner = None
+        if self.window is not None:
+            self.window.onStatusChanged -= self._status
+            self.model.onFrame -= self._frame
+            self.window.destroy()
+            self.window = None
+
+    def update(self, dispersion, remaining):
+        if self.deadline is not None and _now_display_clock() >= self.deadline:
+            self.owner.fallback('first frame timed out')
+            return False
+        x_key, y_key = _get_active_offset_keys()
+        s = SETTINGS['sniper_profile'] if x_key == 'offset_x_sniper' and SETTINGS['sniper_profile'] else SETTINGS
+        # Settings callbacks replace the dictionary. Only offsets mutate during a drag.
+        layout = (BigWorld.screenWidth(), BigWorld.screenHeight(), self.scale.get(), SETTINGS[x_key], SETTINGS[y_key], id(s))
+        sample = _hud_sample(s, dispersion, remaining)
+        if s['state_colors'] and not s['show_aim_time']:
+            sample += (int(round(remaining, s['decimal_aim_time']) > 0),)
+        if layout != self.last_layout or sample != self.last_sample:
+            change = None
+            if layout != self.last_layout:
+                change = _canvas_settings(s)
+                change.update(width=layout[0], height=layout[1], scale=layout[2], x=layout[3], y=layout[4])
+            self.last_layout, self.last_sample = layout, sample
+            self.model.publish(change, sample)
+        return self.bounds is not None
+
+
+class _BattleHud(CrosshairTextRenderer):
+    def __init__(self):
+        super(_BattleHud, self).__init__()
+        self.native = None
+        self.failed = False
+        self.visible = True
+        self.last_values = None
+
+    def _close_native(self):
+        native, self.native = self.native, None
+        if native is not None:
+            try:
+                native.close()
+            except Exception:
+                LOG_CURRENT_EXCEPTION()
+
+    def fallback(self, reason):
+        self.failed = True
+        self._close_native()
+        log('Gameface unavailable (%s), using legacy HUD.' % reason)
+        if self.visible and self.last_values is not None:
+            super(_BattleHud, self).update(*self.last_values)
+
+    def hide_legacy(self):
+        super(_BattleHud, self).destroy()
+
+    def hide(self):
+        self.last_values = None
+        self._close_native()
+        super(_BattleHud, self).hide()
+
+    def destroy(self):
+        self.last_values = None
+        self._close_native()
+        self.failed = False
+        self.hide_legacy()
+
+    def on_visibility(self, event):
+        global _last_display_update_time
+        self.visible = event.ctx['visible']
+        _last_display_update_time = None
+        if not self.visible:
+            _HUD_DRAG.end_drag(save=True)
+            if self.native is not None and self.native.bounds is not None:
+                self.native.model.publish(None, None)
+                self.native.last_sample = None
+                self.last_values = None
+            else:
+                self.hide()
+
+    def is_point_over_hud(self, mx, my):
+        if not self.visible:
+            return False
+        if self.native is not None and self.native.bounds is not None:
+            left, top, right, bottom = self.native.bounds
+            return left - 6 <= mx <= right + 6 and top - 6 <= my <= bottom + 6
+        return super(_BattleHud, self).is_point_over_hud(mx, my)
+
+    def update(self, dispersion, aim_time_remaining):
+        profile = SETTINGS['sniper_profile'] if SETTINGS['sniper_profile'] and _is_sniper_mode() else SETTINGS
+        if not self.visible or not SETTINGS['enabled'] or not (profile['show_dispersion'] or profile['show_aim_time']):
+            if self.last_values is not None:
+                self.hide()
+            return
+        self.last_values = (dispersion, aim_time_remaining)
+        if not self.failed and BigWorld is not None:
+            try:
+                if self.native is None:
+                    self.native = _GamefaceHud(self)
+                    self.native.window.load()
+                if self.native is None:
+                    return  # Closed synchronously by the client during load.
+                if self.native.update(dispersion, aim_time_remaining) or self.failed:
+                    return
+            except Exception as error:
+                self.fallback(repr(error))
+                return
+        super(_BattleHud, self).update(dispersion, aim_time_remaining)
+
+
+RENDERER = _BattleHud()
 
 
 class _HudDragController(object):
@@ -1890,8 +2237,8 @@ def hook_on_become_player(original, self, *args, **kwargs):
     try:
         _reset_aiming_runtime()
         reset_floor_tracker()
-        RENDERER.ensure()
-        RENDERER.hide()
+        RENDERER.destroy()
+        RENDERER.visible = True
     except Exception:
         LOG_CURRENT_EXCEPTION()
     return result
@@ -2081,11 +2428,266 @@ def make_stepper(title, variable_name, default_value, minimum, maximum, step, to
     return control
 
 
+# Aslain holds a draft until Apply. Only explicit file/position actions write immediately.
+_HUD_PRESETS = (('Minimal', 24, 'EBF8FF'), ('Classic', 30, 'FFDA88'), ('Arc', 26, '90F4DE'))
+_PROFILE_VERSION = 1
+
+
+def _profile_path(slot=None):
+    filename = 'appearance.json' if slot is None else 'profile-%d.json' % slot
+    return os.path.join(os.path.dirname(get_config_path()), filename)
+
+
+def _write_profile(settings, slot=None):
+    ensure_config_directory()
+    with open(_profile_path(slot), 'w') as stream:
+        json.dump({'version': _PROFILE_VERSION, 'appearance': _appearance(settings)}, stream, indent=4, sort_keys=True)
+
+
+def _read_profile(slot=None):
+    with open(_profile_path(slot), 'r') as stream:
+        source = stream.read(65537)
+    if len(source) > 65536:
+        return None
+    payload = json.loads(source)
+    if not isinstance(payload, dict) or payload.get('version') != _PROFILE_VERSION:
+        return None
+    appearance = payload.get('appearance')
+    if not isinstance(appearance, dict) or not all(k in appearance for k in _APPEARANCE_KEYS):
+        return None
+    for key in _APPEARANCE_KEYS:
+        if isinstance(appearance[key], bool) != isinstance(DEFAULT_SETTINGS[key], bool):
+            return None
+    cleaned = _profile(appearance)
+    if cleaned is None or any(cleaned[k] != appearance[k] for k in _APPEARANCE_KEYS):
+        return None
+    return cleaned
+
+
+def _preview_model():
+    from frameworks.wulf import ViewSettings, ViewModel
+    from gui.impl.gen import R
+    from gui.impl.pub import ViewImpl
+    from helpers import dependency
+    from skeletons.gui.impl import IGuiLoader
+    from openwg_gameface import gf_mod_inject
+
+    class PreviewModel(ViewModel):
+        def _initialize(self):
+            super(PreviewModel, self)._initialize()
+            self._addStringProperty('hudDraft')
+            base = 'coui://gui/gameface/mods/caphhhHud/'
+            gf_mod_inject(self, 'CaphHudPreview', scripts=[base + 'draw.js', base + 'menu.js'])
+
+        def show(self, data):
+            with self.transaction():
+                self._setString(0, json.dumps(data, separators=(',', ':')))
+
+    manager = dependency.instance(IGuiLoader).windowsManager
+    host = manager.getViewByLayoutID(R.views.mods.aslain.ModMenu())
+    if host is None:
+        return None
+    key = R.mods.caphhhHud.views.Preview()
+    child = host.getChildView(key)
+    if child is None:
+        child = ViewImpl(ViewSettings(key, model=PreviewModel(properties=2)))
+        host.setChildView(key, child)
+    return child.getViewModel()
+
+
+def _actions(key, names, tab=None):
+    buttons = [dict(name=name, text=_TEXT.get(name, name), width=96, height=28) for name in names]
+    row = dict(type='Button', varName=key, text=_TEXT[key], buttons=buttons)
+    if tab:
+        row['tab'] = tab
+    return row
+
+
+class _MenuPreview(object):
+    def __init__(self, api):
+        self.api = api
+        self.model = None
+        self.pending = None
+        self.draft = None
+        self.message = ''
+
+    def controls(self):
+        # Reserve a native, responsive image frame. The child view paints inside it.
+        image = dict(type='Image', varName='hud_preview', width=380, height=180,
+                     containerWidth=380, containerHeight=180, align='center', valign='center',
+                     source='coui://gui/gameface/mods/caphhhHud/preview.png',
+                     label=_TEXT['hud_preview'], labelAlign='center')
+        presets = _actions('hud_presets', [s for s, _, _ in _HUD_PRESETS])
+        for button, (style, size, color) in zip(presets['buttons'], _HUD_PRESETS):
+            button.update(width=76, tooltip='%s · %d · #%s' % (style, size, color))
+        return [image, presets]
+
+    def refresh(self):
+        self.closed()
+        self.draft = SETTINGS.copy()
+        self.message = ''
+        # onWindowOpened can precede Wulf registering the parent view.
+        self.pending = BigWorld.callback(0.1, self._mount)
+
+    def _mount(self):
+        self.pending = None
+        try:
+            self.model = _preview_model()
+            if self.model is not None:
+                self._render()
+            else:
+                log('No Aslain window found for preview.')
+        except Exception:
+            LOG_CURRENT_EXCEPTION()
+
+    def closed(self):
+        if self.pending is not None:
+            BigWorld.cancelCallback(self.pending)
+            self.pending = None
+        self.model = None
+        self.draft = None
+
+    def _render(self):
+        if self.model is None or self.draft is None:
+            return
+        s = self.draft
+        data = _canvas_settings(s)
+        data.update(x=0, y=0, demo=s['preview_demo'],
+                    dispersionDigits=s['decimal_dispersion'], timeDigits=s['decimal_aim_time'],
+                    showDispersion=s['show_dispersion'], showTime=s['show_aim_time'],
+                    meters=' m' if s['show_meters'] else '', secondsUnit=_TEXT['sec_suffix'] if s['show_seconds'] else '',
+                    referenceHeight=BigWorld.screenHeight(), status=self.message)
+        self.model.show(data)
+
+    def changed(self, linkage, settings):
+        if linkage != MOD_ID or self.draft is None:
+            return
+        source = self.draft.copy()
+        source.update(normalize_settings_payload(settings))
+        self.draft = sanitize_settings(source)
+        self.message = ''
+        self._render()
+
+    def _apply(self, appearance):
+        if not appearance:
+            self.message = _TEXT['empty']
+            return
+        for key, value in appearance.items():
+            if value == self.draft[key]:
+                continue
+            if key in SETTING_OPTIONS:
+                value = _find_option_index(SETTING_OPTIONS[key], value)
+            self.api.setControlValue(MOD_ID, key, value)
+
+    def preset(self, linkage, varName, value, name=None):
+        if linkage != MOD_ID or self.draft is None:
+            return
+        self.message = ''
+        try:
+            if varName == 'hud_presets':
+                for style, size, color in _HUD_PRESETS:
+                    if name == style:
+                        self._apply(dict(hud_style=style, font_size=size, text_color_hex=color))
+                        break
+            elif varName == 'reset_position':
+                for key in POSITION_SETTING_KEYS:
+                    SETTINGS[key] = 0.0
+                save_config()
+                self.message = _TEXT['stored']
+            elif varName == 'sniper':
+                if name == 'load':
+                    self._apply(SETTINGS['sniper_profile'])
+                elif name in ('capture', 'link'):
+                    SETTINGS['sniper_profile'] = _appearance(self.draft) if name == 'capture' else None
+                    save_config()
+                    self.message = _TEXT['sniper'] + ': ' + (_TEXT['stored'] if name == 'capture' else _TEXT['link'])
+            elif varName in ('slot_actions', 'io'):
+                slot = self.draft['slot'] if varName == 'slot_actions' else None
+                if name in ('save', 'export'):
+                    _write_profile(self.draft, slot)
+                    self.message = _TEXT['stored'] + ': ' + os.path.basename(_profile_path(slot))
+                elif name in ('load', 'import'):
+                    self._apply(_read_profile(slot))
+        except (IOError, OSError, ValueError, TypeError, OverflowError, RuntimeError) as error:
+            log('Profile operation failed: %r' % error)
+            self.message = _TEXT['empty']
+        self._render()
+
+    def attach(self):
+        self.api.registerLiveSettingsChange(MOD_ID, self.changed, fullsettings=True)
+        self.api.onWindowOpened += self.refresh
+        self.api.onWindowClosed += self.closed
+
+    def detach(self):
+        self.closed()
+        self.api.onWindowOpened -= self.refresh
+        self.api.onWindowClosed -= self.closed
+        self.api.unregisterLiveSettingsChange(MOD_ID, self.changed)
+
+
+def _create_menu_preview(api):
+    if all(hasattr(api, name) for name in ('setControlValue', 'onWindowOpened', 'onWindowClosed',
+                                           'registerLiveSettingsChange', 'unregisterLiveSettingsChange')):
+        return _MenuPreview(api)
+    return None
+
+
+_MENU_PREVIEW = None
+
+
+def _appearance_panel(controls):
+    by_key = {control['varName']: control for control in controls}
+    for key in _APPEARANCE_FLAGS + ('preview_demo',):
+        by_key[key] = make_mods_checkbox_dict(_TEXT[key], key, SETTINGS[key])
+    for key in _APPEARANCE_COLORS:
+        by_key[key] = make_mods_color_choice(_TEXT[key], key, SETTINGS[key])
+    for key, maximum in _APPEARANCE_SLIDERS.items():
+        step = 0.01 if maximum == 1 else 1
+        by_key[key] = make_mods_slider_dict(_TEXT[key], key, SETTINGS[key], 0, maximum, step)
+    for key in ('hud_style', 'font_size', 'time_size', 'hud_layout', 'font_family', 'font_weight',
+                'time_weight', 'slot'):
+        options = SETTING_OPTIONS[key]
+        slider = key in ('font_size', 'time_size')
+        kind = 'StepSlider' if slider else ('Dropdown' if key == 'hud_style' else 'RadioButtonGroup')
+        by_key[key] = dict(type=kind, varName=key, text=_TEXT[key], inline=True,
+                           options=[dict(label=_make_option_label(v)) for v in options],
+                           value=_find_option_index(options, SETTINGS[key]))
+    by_key['text_color_hex']['presets'] = [color for _, _, color in _HUD_PRESETS]
+    left = _MENU_PREVIEW.controls()
+    left.extend(by_key[key] for key in ('hud_style', 'font_size', 'text_color_hex', 'preview_demo'))
+    right = []
+    for section, keys in (
+            ('general_tab', ('show_dispersion', 'show_aim_time', 'animations', 'disable_dragging',
+                             'decimal_dispersion', 'decimal_aim_time', 'show_seconds', 'show_meters',
+                             'display_update_interval', 'font_name', 'debug_aim_logging', 'debug_drag_logging')),
+            ('type_tab', ('font_family', 'font_weight', 'text_alpha', 'split_time', 'time_size',
+                          'time_weight', 'time_color', 'time_alpha')),
+            ('color_tab', ('accent_color', 'state_colors', 'ready_color', 'moving_color',
+                           'outline_color', 'outline_width', 'outline_alpha', 'text_shadow', 'text_shadow_alpha')),
+            ('layout_tab', ('hud_layout', 'reverse_order', 'line_spacing', 'label_gap')),
+            ('profiles_tab', ('slot',))):
+        for key in keys:
+            if key in by_key:
+                control = by_key[key]
+                control['tab'] = _TEXT[section]
+                right.append(control)
+    tab = _TEXT['profiles_tab']
+    slots = _actions('slot', ('save', 'load'), tab)
+    slots['varName'] = 'slot_actions'
+    reset = _actions('reset_position', ('reset_position',), tab)
+    reset['text'] = ''
+    reset['buttons'][0]['width'] = 300
+    right.extend([slots, _actions('io', ('export', 'import'), tab),
+                  _actions('sniper', ('capture', 'load', 'link'), tab), reset,
+                  dict(type='Label', tab=tab, text=_TEXT['immediate'])])
+    return left, right
+
+
 def build_settings_template():
     controls = []
     for key in ('disable_dragging', 'show_dispersion', 'show_aim_time', 'debug_aim_logging', 'debug_drag_logging'):
         controls.append(make_checkbox(_TEXT[key], key, SETTINGS[key]))
-    for key in ('font_size', 'font_name', 'decimal_dispersion', 'decimal_aim_time', 'line_spacing', 'display_update_interval'):
+    for key in ('hud_style', 'font_size', 'font_name', 'decimal_dispersion', 'decimal_aim_time', 'line_spacing', 'display_update_interval'):
         controls.append(make_option_dropdown(_TEXT[key], key, SETTINGS[key]))
     controls.append(make_mods_color_choice(
         _TEXT['text_color_hex'], 'text_color_hex', SETTINGS['text_color_hex'], tooltip=_TEXT['text_color_hex_tip'],
@@ -2109,6 +2711,8 @@ def build_settings_template():
         'column1': filtered_controls[:mid],
         'column2': filtered_controls[mid:],
     }
+    if _MENU_PREVIEW is not None:
+        template['column1'], template['column2'] = _appearance_panel(filtered_controls)
     if _using_aslain:
         template.update(
             modAuthor='Caph-dev',
@@ -2170,20 +2774,28 @@ def on_settings_changed(linkage, new_settings):
         return
 
     patched_settings = copy.deepcopy(SETTINGS)
-    patched_settings.update(_without_position_settings(normalize_settings_payload(new_settings)))
+    changes = _without_position_settings(normalize_settings_payload(new_settings))
+    patched_settings.update((key, value) for key, value in changes.items()
+                            if key in DEFAULT_SETTINGS and key != 'sniper_profile')
     SETTINGS = sanitize_settings(patched_settings)
     save_config()
     apply_runtime_settings()
 
 
 def register_mod_settings():
-    global SETTINGS_TEMPLATE, g_modsSettingsApi, templates, _using_aslain
+    global SETTINGS_TEMPLATE, g_modsSettingsApi, templates, _using_aslain, _MENU_PREVIEW
     if _using_aslain:
         try:
             can_open = getattr(g_modsSettingsApi, 'canOpenWindow', None)
             if can_open is None or can_open():
+                _MENU_PREVIEW = _create_menu_preview(g_modsSettingsApi)
                 SETTINGS_TEMPLATE = build_settings_template()
-                saved_settings = g_modsSettingsApi.setModTemplate(MOD_ID, SETTINGS_TEMPLATE, on_settings_changed)
+                if _MENU_PREVIEW is not None:
+                    saved_settings = g_modsSettingsApi.setModTemplate(MOD_ID, SETTINGS_TEMPLATE, on_settings_changed,
+                                                                     _MENU_PREVIEW.preset)
+                    _MENU_PREVIEW.attach()
+                else:
+                    saved_settings = g_modsSettingsApi.setModTemplate(MOD_ID, SETTINGS_TEMPLATE, on_settings_changed)
                 if saved_settings:
                     on_settings_changed(MOD_ID, saved_settings)
                 log('Aslain Mod Menu registered.')
@@ -2191,6 +2803,7 @@ def register_mod_settings():
         except Exception:
             LOG_CURRENT_EXCEPTION()
 
+        _MENU_PREVIEW = None
         # Aslain can also own the compatibility import. Do not retry the same provider.
         native_api = g_modsSettingsApi
         g_modsSettingsApi, templates = _legacy_settings_api()
@@ -2285,6 +2898,8 @@ def init():
     load_config()
     install_hooks()
     _HUD_DRAG.install()
+    if g_eventBus is not None:
+        g_eventBus.addListener(events.GameEvent.GUI_VISIBILITY, RENDERER.on_visibility, scope=EVENT_BUS_SCOPE.BATTLE)
     register_mod_settings()
     # Aslain lists the template itself. The Mods List callback opens the legacy window.
     if not _using_aslain and g_modsSettingsApi is not None:
@@ -2294,12 +2909,17 @@ def init():
 
 
 def fini():
-    global MOD_INITIALIZED
+    global MOD_INITIALIZED, _MENU_PREVIEW
     if not MOD_INITIALIZED:
         return
     MOD_INITIALIZED = False
 
     try:
+        if _MENU_PREVIEW is not None:
+            _MENU_PREVIEW.detach()
+            _MENU_PREVIEW = None
+        if g_eventBus is not None:
+            g_eventBus.removeListener(events.GameEvent.GUI_VISIBILITY, RENDERER.on_visibility, scope=EVENT_BUS_SCOPE.BATTLE)
         _HUD_DRAG.uninstall()
         _reset_aiming_runtime()
         RENDERER.destroy()
