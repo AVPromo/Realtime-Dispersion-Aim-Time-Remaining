@@ -176,17 +176,28 @@ Thank you to [@AVPromo](https://github.com/AVPromo) for contributing seven trans
 
 ---
 
-## Dependencies, acknowledgments & reference
+## Dependencies, acknowledgments & references
 
-Thanks to the authors and maintainers of these projects:
+Thanks to the authors and maintainers of the following projects.
 
-- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — renders the HUD text in battle (optional, separate install)
-- **[Aslain Mod Menu](https://github.com/Aslain/modmenu)** — Gameface in-game mod settings window and mod list (optional, separate install)
-- **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — Gameface UI loader required by Aslain Mod Menu (optional, separate install)
-- **[ModsSettingsAPI](https://github.com/izeberg/modssettingsapi)** — optional legacy in-game settings framework (fallback)
-- **[Mods List](https://gitlab.com/wot-public-mods/mods-list)** — optional legacy ModsList API hub (fallback)
-- **[true-server-reticle](https://github.com/Archie-osu/true-server-reticle)** — live dispersion and aim-time behavior
-- **[wot-src](https://github.com/izeberg/wot-src)** — decompiled client reference (EU branch)
+### Optional Dependencies
+
+The HUD runs standalone. Install these components only if you need their features.
+
+- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — fallback text renderer if the native Gameface HUD is unavailable.
+- **[Aslain Mod Menu](https://github.com/Aslain/modmenu)** — in-game settings, live HUD preview and mod list.
+- **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — UI loader required by Aslain Mod Menu.
+- **[ModsSettingsAPI](https://github.com/izeberg/modssettingsapi)** — legacy in-game settings framework.
+- **[Mods List](https://gitlab.com/wot-public-mods/mods-list)** — access to settings through the legacy mod list.
+
+### Inspiration & Acknowledgments
+
+- **[NextGen Reticle](https://github.com/VagueDustin/wot-nextgen-reticle)** by [VagueDustin](https://github.com/VagueDustin) inspired our Gameface HUD rendering and live preview in Aslain Mod Menu.
+- **[true-server-reticle](https://github.com/Archie-osu/true-server-reticle)** — a reference for how to display live dispersion and remaining aim time.
+
+### Technical References
+
+- **[wot-src](https://github.com/izeberg/wot-src)** — decompiled client reference (EU branch).
 
 ## License
 

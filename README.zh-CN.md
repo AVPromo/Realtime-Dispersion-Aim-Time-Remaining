@@ -180,15 +180,26 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 
 ## 依赖、致谢与参考
 
-感谢以下项目的作者与维护者：
+感谢以下项目的作者与维护者。
 
-- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — 在战斗中渲染 HUD 文字（可选，单独安装）
-- **[Aslain Mod Menu](https://github.com/Aslain/modmenu)** — 基于 Gameface 的游戏内模组设置窗口与模组列表（可选，单独安装）
-- **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — Aslain Mod Menu 所需的 Gameface UI 加载器（可选，单独安装）
-- **[ModsSettingsAPI](https://github.com/izeberg/modssettingsapi)** — 可选的旧版游戏内设置框架（回退兼容）
-- **[Mods List](https://gitlab.com/wot-public-mods/mods-list)** — 可选的旧版 ModsList API 入口（回退兼容）
-- **[true-server-reticle](https://github.com/Archie-osu/true-server-reticle)** — 实时散布与缩圈时间实现参考
-- **[wot-src](https://github.com/izeberg/wot-src)** — 客户端反编译参考（EU 分支）
+### 可选依赖
+
+HUD 可独立运行。以下组件按需安装即可。
+
+- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — 原生 Gameface HUD 不可用时，回退到 GUIFlash 渲染文字。
+- **[Aslain Mod Menu](https://github.com/Aslain/modmenu)** — 提供游戏内设置、HUD 实时预览和模组列表。
+- **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — Aslain Mod Menu 所需的界面加载器。
+- **[ModsSettingsAPI](https://github.com/izeberg/modssettingsapi)** — 旧版游戏内设置框架。
+- **[Mods List](https://gitlab.com/wot-public-mods/mods-list)** — 通过旧版模组列表访问设置。
+
+### 灵感与致谢
+
+- **[NextGen Reticle](https://github.com/VagueDustin/wot-nextgen-reticle)**（作者：[VagueDustin](https://github.com/VagueDustin)）为本模组的 Gameface HUD 渲染方案和 Aslain Mod Menu 实时预览功能提供了灵感。
+- **[true-server-reticle](https://github.com/Archie-osu/true-server-reticle)** — 实时散布与剩余缩圈时间的显示方式参考。
+
+### 技术参考
+
+- **[wot-src](https://github.com/izeberg/wot-src)** — 客户端反编译参考（EU 分支）。
 
 ## 许可证
 
