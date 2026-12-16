@@ -6,7 +6,7 @@
 
 ## Description
 
-A World of Tanks client mod that shows **realtime gun dispersion** and **aim time remaining** (seconds) near the crosshair. Supports **Aslain Mod Menu** and **ModsSettingsAPI**.
+A World of Tanks client mod that shows **realtime gun dispersion** and **aim time remaining** (seconds) near the crosshair. Optional in-game settings are supported through **Aslain Mod Menu** or **ModsSettingsAPI**; the HUD works standalone without either.
 
 ![Dispersion and remaining aim time shown next to the crosshair in battle](assets/cover_v2.png)
 
@@ -20,7 +20,7 @@ Copy **`release/caphhh.RealtimeDispersion&AimTimeRemaining-<version>.wotmod`** i
 
 `WorldOfTanks/mods/<game_version>/`
 
-The release ZIP contains four `.wotmod` files: this mod, **GUIFlash**, **OpenWG Gameface**, and **Aslain Mod Menu**. If you use a mod pack, check the installed dependencies before copying files from the ZIP—keep one copy of each dependency, retain any newer version, and remove older copies of the same `.wotmod` (such as older `aslain.modmenu_*.wotmod` files).
+Only this mod's `.wotmod` is required. The release ZIP also contains optional, separately maintained third-party `.wotmod` files: **GUIFlash**, **OpenWG Gameface**, and **Aslain Mod Menu**. These are optional separate installs, not required parts of this mod: install only the ones you need, or get their latest versions from their official pages. If you use a mod pack, check the installed dependencies before copying files from the ZIP—keep one copy of each dependency, retain any newer version, and remove older copies of the same `.wotmod` (such as older `aslain.modmenu_*.wotmod` files).
 
 ### Build from source
 
@@ -42,7 +42,7 @@ The HUD starts at the center of the screen. Hold **Ctrl** and drag the text with
 
 Settings, tooltips, the mod list description and the seconds suffix follow the game language. The HUD uses `s` for seconds in Chinese. Supported languages are English, Simplified Chinese, Traditional Chinese, Russian, Ukrainian, Czech, French, Polish, German and Spanish. Other languages use English.
 
-Open **Mod Menu** in the garage (bundled via [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases) and OpenWG Gameface) and select **Realtime Dispersion & Aim Time Remaining** to change settings in-game. Legacy **ModsSettingsAPI** and **Mods List** are no longer included in the release ZIP, but the mod still falls back to them automatically if you only install the main `.wotmod` alongside an existing mod pack. If neither menu is available, edit `config.json` while the game is closed.
+To change settings in-game, install [Aslain Mod Menu](https://github.com/Aslain/modmenu/releases) and OpenWG Gameface separately (both optional; Aslain Mod Menu is a separate third-party mod, not part of this mod), open **Mod Menu** in the garage, and select **Realtime Dispersion & Aim Time Remaining**. Legacy **ModsSettingsAPI** and **Mods List** are not included in the release ZIP, but the mod still falls back to them automatically if you only install the main `.wotmod` alongside an existing mod pack. If no settings menu is available, edit `config.json` while the game is closed.
 
 ![The mod's ModSettingsAPI panel with all available options](assets/interface%201.png)
 
@@ -63,7 +63,7 @@ Open **Mod Menu** in the garage (bundled via [Aslain Mod Menu](https://github.co
 
 ### 1.3.0
 
-- **Bundled Aslain Mod Menu in the release ZIP.** The distribution ZIP now ships four `.wotmod` files: this mod, GUIFlash 0.6.7, OpenWG Gameface 1.2.2, and **Aslain Mod Menu 2.1.22**. Legacy `izeberg.modssettingsapi` and `me.poliroid.modslistapi` are removed from the bundle to avoid duplicate menus, while runtime fallback support remains intact for mod packs that still use them.
+- **Optional Aslain Mod Menu support in the release ZIP.** The distribution ZIP includes four separate `.wotmod` files: this mod and the optional third-party GUIFlash 0.6.7, OpenWG Gameface 1.2.2, and **Aslain Mod Menu 2.1.22**. Aslain Mod Menu is an optional separate install and is not required—only this mod's `.wotmod` is needed for the HUD. Legacy `izeberg.modssettingsapi` and `me.poliroid.modslistapi` are not included in the ZIP to avoid duplicate menus, while runtime fallback support remains intact for mod packs that still use them.
 - **Fixed remaining aim time calculation for special vehicle mechanics.** Removed the fragile reverse-division ideal dispersion estimate and now calculate stationary ideal dispersion directly from the active vehicle descriptor (`__getDetailedVehicleDescriptor()`), `dispersionInfo[0]`, and `DualAccuracy.getCurrentDualAccuracyFactor()`.
 - **Fixed gun-cooling / dual-accuracy vehicles getting stuck above `0.0s`.** Remaining aim time now uses the primary reticle dispersion (`result[0]`) instead of mixing in the outer dual-accuracy angle (`result[2]`), and transitions smoothly between uncooled and cooled states.
 - **Improved accuracy for autocannons, siege-mode vehicles, and WG/Lesta clients.** Siege-mode state changes, autocannon burst dispersion, dynamic aiming boosters, and both WG (`dispersionInfo[5]`) and Lesta (`dispersionInfo[4]`) aiming-time layouts are now handled accurately by prioritizing the `updateTargetingInfo` `aimingTime` argument.
@@ -75,7 +75,7 @@ Open **Mod Menu** in the garage (bundled via [Aslain Mod Menu](https://github.co
 ### 1.2.1
 
 - **Native Aslain Mod Menu support.** When both menus are installed, use Aslain’s panel to change the HUD settings. It shows the mod author, version and project link. If Aslain is unavailable, the original ModsSettingsAPI and Mods List integration remains available. The HUD still works with `config.json` alone.
-- **Updated the bundle for WoT 2.4.2.1.** Includes GUIFlash 0.6.7, ModsSettingsAPI 1.7.1, Mods List 1.8.0 and OpenWG Gameface 1.2.2. Aslain Mod Menu is optional and distributed separately.
+- **Updated optional dependencies for WoT 2.4.2.1.** The release ZIP includes separate third-party files GUIFlash 0.6.7, ModsSettingsAPI 1.7.1, Mods List 1.8.0 and OpenWG Gameface 1.2.2. Aslain Mod Menu is optional and installed separately.
 - **Upgrading from 1.2.0.** Keep your `config.json`. Switching menus preserves the arcade and sniper HUD positions. Remove the older main `.wotmod` and keep only one copy of each shared dependency.
 
 ### 1.2.0
@@ -104,7 +104,7 @@ Thank you to [@AVPromo](https://github.com/AVPromo) for contributing seven trans
 - Fix WoT `2.2.1.0` compatibility by rebuilding the package as Python 2.7 bytecode for the new game version.
 - Avoid `SoftException('Operation is not allowed')` from legacy item component wrappers by no longer depending on direct `gun.get(...)` access for `shotDispersionAngle` / aiming time reads.
 - Add one-time renderer backend diagnostics to `python.log` to speed up post-update troubleshooting.
-- Bundle **`gambiter.guiflash_0.6.3.wotmod`** in the release zip and recommend the GUIFlash backend on WoT `2.2.1.0+`, where the legacy `GUI.Text` fallback can fail to show the in-battle HUD.
+- Include **`gambiter.guiflash_0.6.3.wotmod`** in the release zip as an optional separate install and recommend the GUIFlash backend on WoT `2.2.1.0+`, where the legacy `GUI.Text` fallback can fail to show the in-battle HUD.
 
 ### 1.1.2
 
@@ -133,9 +133,9 @@ Thank you to [@AVPromo](https://github.com/AVPromo) for contributing seven trans
 
 Thanks to the authors and maintainers of these projects:
 
-- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — renders the HUD text in battle (bundled)
-- **[Aslain Mod Menu](https://github.com/Aslain/modmenu)** — Gameface in-game mod settings window and mod list (bundled)
-- **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — Gameface UI loader required by Aslain Mod Menu (bundled)
+- **[GUIFlash](https://github.com/CH4MPi/GUIFlash)** — renders the HUD text in battle (optional, separate install)
+- **[Aslain Mod Menu](https://github.com/Aslain/modmenu)** — Gameface in-game mod settings window and mod list (optional, separate install)
+- **[OpenWG Gameface](https://gitlab.com/openwg/wot.gameface/)** — Gameface UI loader required by Aslain Mod Menu (optional, separate install)
 - **[ModsSettingsAPI](https://github.com/izeberg/modssettingsapi)** — optional legacy in-game settings framework (fallback)
 - **[Mods List](https://gitlab.com/wot-public-mods/mods-list)** — optional legacy ModsList API hub (fallback)
 - **[true-server-reticle](https://github.com/Archie-osu/true-server-reticle)** — live dispersion and aim-time behavior
