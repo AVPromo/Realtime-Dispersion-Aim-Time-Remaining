@@ -4,6 +4,7 @@
     'use strict';
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     var metricsByKey = {}, metricKeys = [];
+    var spritesByKey = {}, spriteKeys = [];
 
     function measure(ctx, text, font, px) {
         var key = font + ':' + text;
@@ -28,16 +29,20 @@
             s.font === 'Mono' ? 'monospace' : 'Warhelios, sans-serif';
         var font = weight + ' ' + size + 'px ' + family;
         var label = s.minimalLabels ? (time ? 'AIM' : 'DISP') : '';
-        var labelSize = Math.max(8, Math.round(size * 0.45));
-        // Keep labels on the HUD's registered typeface at SDF size (>=24px) and downscale via
-        // canvas transform; small bare `sans-serif` fillText triggers a faint tinted quad in Gameface.
-        var labelRenderSize = Math.max(24, labelSize);
-        var labelScale = labelSize / labelRenderSize;
-        var labelFont = '600 ' + labelRenderSize + 'px ' + family;
+        var labelSize = s.labelSize ? Math.max(8, Math.round(s.labelSize)) : Math.max(8, Math.round(size * 0.45));
+        var labelFont = '600 ' + labelSize + 'px ' + family;
         var metrics = measure(ctx, value, font, size);
-        var labelWidth = label ? s.labelGap + measure(ctx, label, labelFont, labelRenderSize).width * labelScale : 0;
-        return {value: value, font: font, size: size, label: label, labelFont: labelFont,
-            labelSize: labelSize, labelScale: labelScale, metrics: metrics, width: metrics.width + labelWidth,
+        var labelWidth = 0;
+        if (label) {
+            if (labelSize < 20) {
+                var hiSize = labelSize * 4;
+                labelWidth = s.labelGap + measure(ctx, label, '600 ' + hiSize + 'px ' + family, hiSize).width / 4;
+            } else {
+                labelWidth = s.labelGap + measure(ctx, label, labelFont, labelSize).width;
+            }
+        }
+        return {value: value, font: font, size: size, label: label, labelFamily: family, labelFont: labelFont,
+            labelSize: labelSize, metrics: metrics, width: metrics.width + labelWidth,
             time: time, alpha: separate ? s.timeAlpha : s.alpha, x: 0, y: 0};
     }
 
@@ -92,11 +97,15 @@
                 bottom += overhang;
             }
         }
-        var pad = 6 + Math.ceil(s.outlineWidth + size * 0.12);
-        var extra = Math.max(8, size * 0.4);
+        var maxH = size;
+        if (a.label) maxH = Math.max(maxH, a.labelSize);
+        if (b && b.label) maxH = Math.max(maxH, b.labelSize);
+        var pad = 6 + Math.ceil(s.outlineWidth + maxH * 0.12);
+        var extra = Math.max(8, maxH * 0.4);
         var half = width / 2 + pad + extra;
-        var above = pad - top + (s.style === 'Arc' && s.time ? width * 0.15 + extra : extra);
-        var below = bottom + pad + extra;
+        var labelOver = Math.max(0, (maxH - size) * 0.5);
+        var above = pad - top + labelOver + (s.style === 'Arc' && s.time ? width * 0.15 + extra : extra);
+        var below = bottom + labelOver + pad + extra;
         var scale = Math.min(1, canvas.width / (2 * half), canvas.height / (above + below));
         var x = Math.round(canvas.width * (0.5 + s.x));
         var y = Math.round(canvas.height * (0.5 + s.y));
@@ -193,6 +202,48 @@
         return '#' + (0x1000000 + v).toString(16).slice(1);
     }
 
+    // Gameface's <18px bitmap glyph renderer leaks a faint tinted quad behind each character.
+    // Rasterize small labels at 4x (SDF >= 32px) and box-downsample 4x -> 2x -> 1x for crisp AA.
+    function labelSprite(doc, text, family, size, color) {
+        if (!doc || !doc.createElement) return null;
+        var key = text + '|' + size + '|' + family + '|' + color;
+        if (spritesByKey[key]) return spritesByKey[key];
+        var hiSize = size * 4;
+        var hiFont = '600 ' + hiSize + 'px ' + family;
+        var hi = doc.createElement('canvas');
+        var hctx = hi.getContext && hi.getContext('2d');
+        if (!hctx) return null;
+        hctx.font = hiFont;
+        hctx.textBaseline = 'top';
+        var measured = hctx.measureText(text);
+        var measuredWidth = measured.width || text.length * hiSize * 0.6;
+        var w1 = Math.max(1, Math.ceil(measuredWidth / 4) + 2);
+        var h1 = Math.max(1, Math.ceil(size * 1.4) + 2);
+        var w2 = w1 * 2, h2 = h1 * 2;
+        var w4 = w1 * 4, h4 = h1 * 4;
+        hi.width = w4;
+        hi.height = h4;
+        hctx.clearRect(0, 0, w4, h4);
+        hctx.font = hiFont;
+        hctx.textAlign = 'left';
+        hctx.textBaseline = 'top';
+        hctx.fillStyle = color;
+        hctx.fillText(text, 4, 4);
+        var mid = doc.createElement('canvas');
+        mid.width = w2;
+        mid.height = h2;
+        var mctx = mid.getContext('2d');
+        mctx.clearRect(0, 0, w2, h2);
+        mctx.drawImage(hi, 0, 0, w4, h4, 0, 0, w2, h2);
+        var sprite = {canvas: mid, sw: w2, sh: h2, w: w1, h: h1};
+        if (measured.width) {
+            if (spriteKeys.length === 24) delete spritesByKey[spriteKeys.shift()];
+            spriteKeys.push(key);
+            spritesByKey[key] = sprite;
+        }
+        return sprite;
+    }
+
     function paint(ch) {
         var ctx = ch.ctx, s = ch.state, g = ch.geometry, v = ch.shown;
         clear(ch);
@@ -205,16 +256,23 @@
         ctx.textBaseline = 'top';
         ctx.lineJoin = ctx.lineCap = 'round';
         decoration(ctx, s, g, v.accent, v.progress, v.opacity * g.lines[0].alpha);
+        var doc = ch.canvas.ownerDocument || window.document;
         for (var i = 0; i < g.lines.length; i++) {
             var l = g.lines[i], opacity = l.alpha * v.opacity;
             ctx.save();
             glyph(ctx, s, l.value, l.font, l.size, l.x, l.y, l.time ? v.time : v.color, opacity, s.outlineWidth, s.shadow);
             ctx.restore();
             if (l.label) {
+                var lx = Math.round(l.x + l.metrics.width + s.labelGap);
+                var ly = Math.round(l.y - l.labelSize / 2);
+                var sprite = l.labelSize < 20 ? labelSprite(doc, l.label, l.labelFamily, l.labelSize, v.accent) : null;
                 ctx.save();
-                ctx.translate(Math.round(l.x + l.metrics.width + s.labelGap), Math.round(l.y - l.labelSize / 2));
-                if (l.labelScale !== 1) ctx.scale(l.labelScale, l.labelScale);
-                glyph(ctx, s, l.label, l.labelFont, 0, 0, 0, v.accent, opacity, 0, false);
+                if (sprite) {
+                    ctx.globalAlpha = opacity;
+                    ctx.drawImage(sprite.canvas, 0, 0, sprite.sw, sprite.sh, lx - 1, ly - 1, sprite.w, sprite.h);
+                } else {
+                    glyph(ctx, s, l.label, l.labelFont, l.labelSize, lx, l.y, v.accent, opacity, 0, false);
+                }
                 ctx.restore();
             }
         }
@@ -237,7 +295,7 @@
     function render(canvas, s, callback, instant) {
         var ch = canvas._caphHud;
         if (!ch) {
-            ch = canvas._caphHud = {ctx: canvas.getContext('2d'), frame: null};
+            ch = canvas._caphHud = {canvas: canvas, ctx: canvas.getContext('2d'), frame: null};
             ch.step = function () { tick(ch); };
         }
         var visible = s && (s.dispersion || s.time);

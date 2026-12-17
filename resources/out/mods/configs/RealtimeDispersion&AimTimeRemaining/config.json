@@ -21,6 +21,7 @@
     "hud_layout": "Auto",
     "hud_style": "Minimal",
     "label_gap": 6,
+    "label_size": 14,
     "line_spacing": 0.02,
     "minimal_labels": true,
     "moving_color": "FFDA88",

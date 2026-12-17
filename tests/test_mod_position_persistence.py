@@ -323,7 +323,7 @@ class GamefaceTests(unittest.TestCase):
         profile = m._appearance(m.SETTINGS)
         profile.update(hud_style='Bracket', hud_layout='Horizontal', reverse_order=True,
                        show_meters=True, show_seconds=False, decimal_aim_time=0, split_time=True,
-                       time_size=35, time_color='EFAC10', time_weight=700, time_alpha=0.35)
+                       label_size=18, time_size=35, time_color='EFAC10', time_weight=700, time_alpha=0.35)
         m.SETTINGS['sniper_profile'] = profile
         self.hud.update(0.327, 1.24)
         self.windows[0]._frame(self.bounds)
@@ -332,12 +332,14 @@ class GamefaceTests(unittest.TestCase):
         layout, sample = self.frames[-1]
         self.assertEqual(sample, ('0.327 m', '1'))
         self.assertEqual((layout['style'], layout['layout'], layout['reverse']), ('Bracket', 'Horizontal', True))
+        self.assertEqual(layout['labelSize'], 18)
         self.assertEqual((layout['timeSize'], layout['timeWeight'], layout['timeAlpha'], layout['timeColor']),
                          (35, 700, 0.35, '#EFAC10'))
         self.handler.ctrlModeName = 'arcade'
         self.hud.update(0.327, 1.24)
         self.assertEqual(self.frames[-1][1], ('0.327', '1.24s'))
         self.assertEqual(self.frames[-1][0]['style'], 'Minimal')
+        self.assertEqual(self.frames[-1][0]['labelSize'], 14)
 
     def test_older_config_preserves_precision_and_rejects_malformed_appearance(self):
         m = self.mod
@@ -345,7 +347,9 @@ class GamefaceTests(unittest.TestCase):
                                      outline_width=100, time_alpha=-1, font_weight=999,
                                      time_color='bad', preview_scene='Snow', sniper_profile={'offset_x_arcade': 0.2}))
         self.assertNotIn('preview_scene', s)
-        self.assertEqual((s['font_size'], s['decimal_dispersion'], s['offset_x_sniper']), (27, 6, 0.31))
+        self.assertEqual((s['font_size'], s['label_size'], s['decimal_dispersion'], s['offset_x_sniper']), (27, 14, 6, 0.31))
+        self.assertEqual(m.sanitize_settings(dict(label_size=99))['label_size'], 36)
+        self.assertEqual(m.sanitize_settings(dict(label_size=2))['label_size'], 8)
         self.assertEqual((s['outline_width'], s['time_alpha'], s['font_weight']), (8, 0, 600))
         self.assertEqual(s['time_color'], 'EBF8FF')
         self.assertIsNone(s['sniper_profile'])

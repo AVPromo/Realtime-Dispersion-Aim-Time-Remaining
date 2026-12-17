@@ -381,6 +381,7 @@ _APPEARANCE_LABELS = {
     'general_tab': 'General|通用|一般|Общие|Загальні|Allgemein|Ogólne|Général|Obecné|General',
     'font_family': 'Typeface|字体|字型|Шрифт|Шрифт|Schriftart|Krój pisma|Police|Písmo|Fuente',
     'font_weight': 'Weight|字重|字重|Насыщенность|Насиченість|Schriftstärke|Grubość|Graisse|Tloušťka|Grosor',
+    'label_size': 'Label size|标签字号|標籤字號|Размер подписей|Розмір підписів|Etikettengröße|Rozmiar etykiet|Taille des libellés|Velikost popisků|Tamaño de etiquetas',
     'split_time': 'Separate time appearance|独立设置时间文字|獨立設定時間文字|Отдельный вид времени|Окремий вигляд часу|Zeit separat gestalten|Osobny wygląd czasu|Style du temps distinct|Samostatný styl času|Estilo del tiempo aparte',
     'time_size': 'Time size|时间字号|時間字號|Размер времени|Розмір часу|Zeit: Größe|Rozmiar czasu|Taille du temps|Velikost času|Tamaño del tiempo',
     'time_weight': 'Time weight|时间字重|時間字重|Толщина времени|Товщина часу|Zeit: Stärke|Grubość czasu|Graisse du temps|Tloušťka času|Grosor del tiempo',
@@ -703,6 +704,7 @@ DEFAULT_SETTINGS = {
     'font_size': 24.0,
     'hud_style': 'Minimal',
     'minimal_labels': True,
+    'label_size': 14,
     'font_family': 'Sans',
     'font_weight': 600,
     'split_time': False,
@@ -769,6 +771,7 @@ SETTING_OPTIONS = {
     'font_family': ('Sans', 'Condensed', 'Mono'),
     'font_weight': (400, 500, 600, 700),
     'time_weight': (400, 500, 600, 700),
+    'label_size': list(range(8, 37)),
     'time_size': list(range(8, 49)),
     'hud_layout': ('Auto', 'Vertical', 'Horizontal'),
     'slot': (1, 2, 3),
@@ -888,7 +891,7 @@ _APPEARANCE_COLORS = ('time_color', 'outline_color', 'ready_color', 'moving_colo
 _APPEARANCE_OPTIONS = ('hud_style', 'font_family', 'font_weight', 'time_weight', 'hud_layout')
 _APPEARANCE_SLIDERS = {'time_alpha': 1, 'outline_width': 8, 'outline_alpha': 1, 'label_gap': 32}
 _APPEARANCE_KEYS = (_APPEARANCE_FLAGS + _APPEARANCE_COLORS + _APPEARANCE_OPTIONS +
-                    tuple(_APPEARANCE_SLIDERS) + ('font_size', 'time_size', 'text_color_hex', 'text_alpha',
+                    tuple(_APPEARANCE_SLIDERS) + ('font_size', 'label_size', 'time_size', 'text_color_hex', 'text_alpha',
                     'text_shadow', 'text_shadow_alpha', 'line_spacing', 'decimal_dispersion',
                     'decimal_aim_time', 'show_dispersion', 'show_aim_time'))
 
@@ -930,6 +933,7 @@ def sanitize_settings(raw_settings):
     for key, maximum in _APPEARANCE_SLIDERS.items():
         value = _to_float(data[key], DEFAULT_SETTINGS[key])
         data[key] = _clamp(value, 0, maximum)
+    data['label_size'] = _clamp(_to_int(data.get('label_size'), DEFAULT_SETTINGS['label_size']), 8, 36)
     data['time_size'] = _clamp(_to_int(data['time_size'], DEFAULT_SETTINGS['time_size']), 8, 48)
     data['sniper_profile'] = _profile(data['sniper_profile'])
     data['font_name'] = data.get('font_name')
@@ -1536,7 +1540,7 @@ def _canvas_settings(s):
                 shadowAlpha=s['text_shadow_alpha'], font=s['font_family'], weight=s['font_weight'],
                 outline='#' + s['outline_color'], outlineWidth=s['outline_width'], outlineAlpha=s['outline_alpha'],
                 layout=s['hud_layout'], reverse=s['reverse_order'], labelGap=s['label_gap'],
-                minimalLabels=s['minimal_labels'],
+                minimalLabels=s['minimal_labels'], labelSize=s['label_size'],
                 animations=s['animations'], stateColors=s['state_colors'], readyColor='#' + s['ready_color'],
                 movingColor='#' + s['moving_color'], accent='#' + s['accent_color'], split=s['split_time'],
                 timeSize=s['time_size'], timeColor='#' + s['time_color'], timeWeight=s['time_weight'],
@@ -2650,10 +2654,10 @@ def _appearance_panel(controls):
     for key, maximum in _APPEARANCE_SLIDERS.items():
         step = 0.01 if maximum == 1 else 1
         by_key[key] = make_mods_slider_dict(_TEXT[key], key, SETTINGS[key], 0, maximum, step)
-    for key in ('hud_style', 'font_size', 'time_size', 'hud_layout', 'font_family', 'font_weight',
+    for key in ('hud_style', 'font_size', 'label_size', 'time_size', 'hud_layout', 'font_family', 'font_weight',
                 'time_weight', 'slot'):
         options = SETTING_OPTIONS[key]
-        slider = key in ('font_size', 'time_size')
+        slider = key in ('font_size', 'label_size', 'time_size')
         kind = 'StepSlider' if slider else ('Dropdown' if key == 'hud_style' else 'RadioButtonGroup')
         by_key[key] = dict(type=kind, varName=key, text=_TEXT[key], inline=True,
                            options=[dict(label=_make_option_label(v)) for v in options],
@@ -2668,7 +2672,7 @@ def _appearance_panel(controls):
             ('general_tab', ('show_dispersion', 'show_aim_time', 'animations', 'disable_dragging',
                              'decimal_dispersion', 'decimal_aim_time', 'show_seconds', 'show_meters',
                              'display_update_interval', 'font_name', 'debug_aim_logging', 'debug_drag_logging')),
-            ('type_tab', ('font_family', 'font_weight', 'text_alpha', 'split_time', 'time_size',
+            ('type_tab', ('font_family', 'font_weight', 'text_alpha', 'label_size', 'split_time', 'time_size',
                           'time_weight', 'time_color', 'time_alpha')),
             ('color_tab', ('accent_color', 'state_colors', 'ready_color', 'moving_color',
                            'outline_color', 'outline_width', 'outline_alpha', 'text_shadow', 'text_shadow_alpha')),
@@ -2700,7 +2704,7 @@ def build_settings_template():
     controls = []
     for key in ('disable_dragging', 'show_dispersion', 'show_aim_time', 'minimal_labels', 'debug_aim_logging', 'debug_drag_logging'):
         controls.append(make_checkbox(_TEXT[key], key, SETTINGS[key]))
-    for key in ('hud_style', 'font_size', 'font_name', 'decimal_dispersion', 'decimal_aim_time', 'line_spacing', 'display_update_interval'):
+    for key in ('hud_style', 'font_size', 'label_size', 'font_name', 'decimal_dispersion', 'decimal_aim_time', 'line_spacing', 'display_update_interval'):
         controls.append(make_option_dropdown(_TEXT[key], key, SETTINGS[key]))
     controls.append(make_mods_color_choice(
         _TEXT['text_color_hex'], 'text_color_hex', SETTINGS['text_color_hex'], tooltip=_TEXT['text_color_hex_tip'],

@@ -72,7 +72,7 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 | `enabled` | bool | 通过设置面板内置总开关显示或隐藏 HUD。 |
 | `disable_dragging` | bool | 锁定 HUD 位置，文字仍正常显示。默认为 `false`。 |
 | `hud_style` | string | `Minimal`（默认）、`Classic`、`Arc`、`Bracket`、`Ribbon`。 |
-| `minimal_labels` | bool | 五种样式共用「显示 DISP / AIM 标签」开关（默认 `true`）。关闭后保留数值。 |
+| `minimal_labels` / `label_size` | bool / int | 五种样式共用「显示 DISP / AIM 标签」开关（默认 `true`）并独立设置标签字号（8–36 px，默认 `14`）。关闭后保留数值。 |
 | `hud_layout` / `reverse_order` / `label_gap` | string / bool / number | `Auto`、`Vertical`、`Horizontal`；时间优先；标签间距（0–32 像素）。 |
 | `font_family` / `font_weight` | string / int | `Sans`、`Condensed`、`Mono`；400、500、600 或 700。 |
 | `split_time` | bool | 为时间文字独立使用 `time_size`、`time_color`、`time_weight`、`time_alpha`。 |

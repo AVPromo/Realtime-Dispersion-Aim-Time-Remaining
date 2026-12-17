@@ -167,10 +167,14 @@ class SettingsProviderTests(unittest.TestCase):
         pending.pop()()
         initial = frames[-1]
         self.assertTrue(initial['minimalLabels'])
+        self.assertEqual(initial['labelSize'], 14)
         native.setControlValue(module.MOD_ID, 'minimal_labels', False)
         self.assertFalse(frames[-1]['minimalLabels'])
         self.assertTrue(frames[-1]['showDispersion'] and frames[-1]['showTime'])
         panel = native.panels[module.MOD_ID]
+        type_controls = [c['varName'] for c in panel['column3'] + panel['column4']
+                         if c.get('tab') == module._TEXT['type_tab']]
+        self.assertIn('label_size', type_controls)
         presets = {button['name']: row['varName'] for row in panel['column2']
                    for button in row.get('buttons', [])}
         self.assertEqual(set(presets), set(module.SETTING_OPTIONS['hud_style']))
@@ -181,7 +185,9 @@ class SettingsProviderTests(unittest.TestCase):
         native.button(module.MOD_ID, presets['Ribbon'], None, 'Ribbon')
         native.setControlValue(module.MOD_ID, 'text_color_hex', '#2143af')
         native.setControlValue(module.MOD_ID, 'font_size', 40)
+        native.setControlValue(module.MOD_ID, 'label_size', 10)
         self.assertEqual(frames[-1]['size'], 48)
+        self.assertEqual(frames[-1]['labelSize'], 18)
         self.assertEqual(frames[-1]['color'], '#2143AF')
         with open(module.CONFIG_RELATIVE_PATH, 'rb') as config:
             self.assertEqual(config.read(), before)
@@ -195,6 +201,7 @@ class SettingsProviderTests(unittest.TestCase):
         self.assertFalse(module.SETTINGS['minimal_labels'])
         self.assertEqual(module.SETTINGS['text_color_hex'], '2143AF')
         self.assertEqual(module.SETTINGS['font_size'], 48)
+        self.assertEqual(module.SETTINGS['label_size'], 18)
         self.assertEqual(module.SETTINGS['offset_x_arcade'], 0.15)
         self.assertEqual(module.SETTINGS['decimal_dispersion'], 5)
         module.fini()

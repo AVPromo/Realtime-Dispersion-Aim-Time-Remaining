@@ -59,6 +59,7 @@
     state = {
       style: choice('style'), layout: choice('layout'), reverse: checked('reverse'),
       minimalLabels: checked('minimal-labels'),
+      labelSize: number('label-size'),
       spacing: number('spacing'), labelGap: number('label-gap'), font: choice('font'),
       size: number('size'), weight: number('weight'), color: value('color'), alpha: number('alpha'),
       shadow: checked('shadow'), shadowAlpha: number('shadow-alpha'),
