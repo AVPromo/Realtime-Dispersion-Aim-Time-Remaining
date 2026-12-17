@@ -97,11 +97,11 @@
                 bottom: Math.min(canvas.height, Math.ceil(y + below * scale))}};
     }
 
-    function glyph(ctx, s, value, font, size, x, y, color, alpha, width) {
+    function glyph(ctx, s, value, font, size, x, y, color, alpha, width, shadow) {
         ctx.font = font;
         x = Math.round(x);
         y = Math.round(y - size / 2);
-        if (s.shadow && s.shadowAlpha) {
+        if (shadow && s.shadowAlpha) {
             ctx.globalAlpha = alpha * s.shadowAlpha;
             ctx.fillStyle = '#000000';
             ctx.fillText(value, x + 2, y + 2);
@@ -145,7 +145,7 @@
             ctx.fill();
             ctx.globalAlpha = alpha;
         }
-        if (!s.time || s.style === 'Classic') return;
+        if (!s.time || s.style === 'Classic' || s.style === 'Bracket') return;
         for (var layer = 0; layer < 2; layer++) {
             var fraction = layer ? progress : 1;
             ctx.strokeStyle = layer ? accent : '#435257';
@@ -195,9 +195,12 @@
         decoration(ctx, s, g, v.accent, v.progress, v.opacity * g.lines[0].alpha);
         for (var i = 0; i < g.lines.length; i++) {
             var l = g.lines[i], opacity = l.alpha * v.opacity;
-            glyph(ctx, s, l.value, l.font, l.size, l.x, l.y, l.time ? v.time : v.color, opacity, s.outlineWidth);
-            if (l.label) glyph(ctx, s, l.label, l.labelFont, l.labelSize, l.x + l.metrics.width + s.labelGap,
-                l.y, v.accent, opacity, Math.min(2, s.outlineWidth));
+            glyph(ctx, s, l.value, l.font, l.size, l.x, l.y, l.time ? v.time : v.color, opacity, s.outlineWidth, s.shadow);
+            if (l.label) {
+                var ribbon = s.style === 'Ribbon';
+                glyph(ctx, s, l.label, l.labelFont, l.labelSize, l.x + l.metrics.width + s.labelGap,
+                    l.y, v.accent, opacity, ribbon ? 0 : Math.min(2, s.outlineWidth), !ribbon && s.shadow);
+            }
         }
         ctx.restore();
     }
@@ -229,7 +232,7 @@
         }
         s = ch.state;
         var tint = s.stateColors ? (s.seconds <= 0 ? s.readyColor : s.movingColor) : null;
-        var next = {opacity: visible ? 1 : 0, progress: s.style === 'Classic' ? 0 : s.progress,
+        var next = {opacity: visible ? 1 : 0, progress: s.style === 'Classic' || s.style === 'Bracket' ? 0 : s.progress,
             color: tint || s.color, time: tint || (s.split ? s.timeColor : s.color), accent: tint || s.accent};
         var old = ch.target;
         if (instant || !s.animations || (reduced && reduced.matches)) {

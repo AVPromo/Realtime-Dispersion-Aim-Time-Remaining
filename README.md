@@ -36,7 +36,7 @@ Artifacts land in **`release/`** (`.wotmod` and, with `--distribute`, the releas
 
 ## Configuration
 
-Aslain’s five preset buttons change style, size and color together while preserving label visibility. Bracket uses sky blue at 26 and Ribbon uses cream at 24.
+Aslain’s five preset buttons change style, size and color together while preserving label visibility. Bracket uses lavender at 26 with no progress bar. Ribbon uses cream at 24 and draws the labels without shadows or outlines.
 
 The main `.wotmod` includes a native Gameface HUD for WoT 2.4.2.2. Remove older copies of this mod before installing. The HUD requires no OpenWG loader. While the first frame loads or if the view fails, it uses GUIFlash when installed, otherwise `GUI.Text`. The legacy renderers show plain numbers. Check `Renderer backend=Gameface` in the client log to confirm the new view has drawn a frame.
 

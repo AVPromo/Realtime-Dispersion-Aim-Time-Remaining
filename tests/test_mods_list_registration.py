@@ -170,7 +170,8 @@ class SettingsProviderTests(unittest.TestCase):
         native.setControlValue(module.MOD_ID, 'minimal_labels', False)
         self.assertFalse(frames[-1]['minimalLabels'])
         self.assertTrue(frames[-1]['showDispersion'] and frames[-1]['showTime'])
-        presets = {button['name']: row['varName'] for row in native.panels[module.MOD_ID]['column1']
+        panel = native.panels[module.MOD_ID]
+        presets = {button['name']: row['varName'] for row in panel['column2']
                    for button in row.get('buttons', [])}
         self.assertEqual(set(presets), set(module.SETTING_OPTIONS['hud_style']))
         for style, size, color in module._HUD_PRESETS:

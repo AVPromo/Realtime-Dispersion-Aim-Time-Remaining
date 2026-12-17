@@ -2435,7 +2435,7 @@ def make_stepper(title, variable_name, default_value, minimum, maximum, step, to
 
 # Aslain holds a draft until Apply. Only explicit file/position actions write immediately.
 _HUD_PRESETS = (('Minimal', 24, 'EBF8FF'), ('Classic', 30, 'FFDA88'), ('Arc', 26, '90F4DE'),
-                ('Bracket', 26, 'A6D8FF'), ('Ribbon', 24, 'FFE6BB'))
+                ('Bracket', 26, 'D9C2FF'), ('Ribbon', 24, 'FFE6BB'))
 _PROFILE_VERSION = 1
 
 
@@ -2523,7 +2523,7 @@ class _MenuPreview(object):
                      containerWidth=380, containerHeight=180, align='center', valign='center',
                      source='coui://gui/gameface/mods/caphhhHud/preview.png',
                      label=_TEXT['hud_preview'], labelAlign='center')
-        rows = [image]
+        rows = []
         for key, group in (('hud_presets', _HUD_PRESETS[:3]), ('hud_presets_more', _HUD_PRESETS[3:])):
             row = _actions('hud_presets', [style for style, _, _ in group])
             row['varName'] = key
@@ -2532,7 +2532,7 @@ class _MenuPreview(object):
             for button, (style, size, color) in zip(row['buttons'], group):
                 button.update(width=76, tooltip='%s · %d · #%s' % (style, size, color))
             rows.append(row)
-        return rows
+        return image, rows
 
     def refresh(self):
         self.closed()
@@ -2665,9 +2665,11 @@ def _appearance_panel(controls):
                            options=[dict(label=_make_option_label(v)) for v in options],
                            value=_find_option_index(options, SETTINGS[key]))
     by_key['text_color_hex']['presets'] = [color for _, _, color in _HUD_PRESETS]
-    left = _MENU_PREVIEW.controls()
-    left.extend(by_key[key] for key in ('hud_style', 'minimal_labels', 'font_size', 'text_color_hex', 'preview_demo'))
-    right = []
+    image, appearance = _MENU_PREVIEW.controls()
+    appearance.extend(by_key[key] for key in ('hud_style', 'minimal_labels', 'font_size', 'text_color_hex'))
+    for key in _APPEARANCE_COLORS + ('text_color_hex',):
+        by_key[key]['float'] = 'inline'
+    primary, secondary = [], []
     for section, keys in (
             ('general_tab', ('show_dispersion', 'show_aim_time', 'animations', 'disable_dragging',
                              'decimal_dispersion', 'decimal_aim_time', 'show_seconds', 'show_meters',
@@ -2678,21 +2680,24 @@ def _appearance_panel(controls):
                            'outline_color', 'outline_width', 'outline_alpha', 'text_shadow', 'text_shadow_alpha')),
             ('layout_tab', ('hud_layout', 'reverse_order', 'line_spacing', 'label_gap')),
             ('profiles_tab', ('slot',))):
-        for key in keys:
+        split = (len(keys) + 1) // 2
+        for index, key in enumerate(keys):
             if key in by_key:
                 control = by_key[key]
                 control['tab'] = _TEXT[section]
-                right.append(control)
+                column = primary if index < split else secondary
+                column.append(control)
     tab = _TEXT['profiles_tab']
     slots = _actions('slot', ('save', 'load'), tab)
     slots['varName'] = 'slot_actions'
     reset = _actions('reset_position', ('reset_position',), tab)
     reset['text'] = ''
     reset['buttons'][0]['width'] = 300
-    right.extend([slots, _actions('io', ('export', 'import'), tab),
-                  _actions('sniper', ('capture', 'load', 'link'), tab), reset,
-                  dict(type='Label', tab=tab, text=_TEXT['immediate'])])
-    return left, right
+    primary.extend([slots, _actions('io', ('export', 'import'), tab)])
+    secondary.extend([_actions('sniper', ('capture', 'load', 'link'), tab), reset,
+                      dict(type='Label', tab=tab, text=_TEXT['immediate'])])
+    # Aslain folds columns 3 and 4 under 1 and 2 in narrow windows.
+    return [image, by_key['preview_demo']], appearance, primary, secondary
 
 
 def build_settings_template():
@@ -2724,7 +2729,8 @@ def build_settings_template():
         'column2': filtered_controls[mid:],
     }
     if _MENU_PREVIEW is not None:
-        template['column1'], template['column2'] = _appearance_panel(filtered_controls)
+        for index, column in enumerate(_appearance_panel(filtered_controls), 1):
+            template['column%d' % index] = column
     if _using_aslain:
         template.update(
             modAuthor='Caph-dev',
