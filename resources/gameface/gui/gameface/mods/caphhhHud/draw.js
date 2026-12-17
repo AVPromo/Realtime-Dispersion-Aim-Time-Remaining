@@ -64,8 +64,9 @@
                 }
             }
         }
-        if (s.style === 'Minimal' && s.time) {
-            // Match the rounded text origins used by glyph, including unequal row sizes.
+        if (s.style === 'Bracket' || (s.style === 'Minimal' && s.time)) {
+            // Keep the bracket height and anchor while centering it on the visible digits.
+            var halfHeight = (bottom - top) / 2;
             top = Infinity;
             bottom = -Infinity;
             for (var i = 0; i < lines.length; i++) {
@@ -76,9 +77,16 @@
                 top = Math.min(top, origin - (measured ? metrics.actualBoundingBoxAscent : 0));
                 bottom = Math.max(bottom, origin + (measured ? metrics.actualBoundingBoxDescent : l.size * 0.75));
             }
-            var overhang = Math.max(1, Math.round(size * 0.08));
-            top -= overhang;
-            bottom += overhang;
+            if (s.style === 'Bracket') {
+                var center = (top + bottom) / 2;
+                halfHeight = Math.max(halfHeight, (bottom - top) / 2 + s.outlineWidth / 2);
+                top = center - halfHeight;
+                bottom = center + halfHeight;
+            } else {
+                var overhang = Math.max(1, Math.round(size * 0.08));
+                top -= overhang;
+                bottom += overhang;
+            }
         }
         var pad = 6 + Math.ceil(s.outlineWidth + size * 0.12);
         var extra = Math.max(8, size * 0.4);
@@ -196,11 +204,8 @@
         for (var i = 0; i < g.lines.length; i++) {
             var l = g.lines[i], opacity = l.alpha * v.opacity;
             glyph(ctx, s, l.value, l.font, l.size, l.x, l.y, l.time ? v.time : v.color, opacity, s.outlineWidth, s.shadow);
-            if (l.label) {
-                var ribbon = s.style === 'Ribbon';
-                glyph(ctx, s, l.label, l.labelFont, l.labelSize, l.x + l.metrics.width + s.labelGap,
-                    l.y, v.accent, opacity, ribbon ? 0 : Math.min(2, s.outlineWidth), !ribbon && s.shadow);
-            }
+            if (l.label) glyph(ctx, s, l.label, l.labelFont, l.labelSize, l.x + l.metrics.width + s.labelGap,
+                l.y, v.accent, opacity, 0, false);
         }
         ctx.restore();
     }
