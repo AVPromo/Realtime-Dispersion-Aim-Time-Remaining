@@ -27,8 +27,7 @@
         var family = s.font === 'Condensed' ? 'PFDINMax, "Arial Narrow", sans-serif' :
             s.font === 'Mono' ? 'monospace' : 'Warhelios, sans-serif';
         var font = weight + ' ' + size + 'px ' + family;
-        var showLabels = s.minimalLabels && (s.style === 'Minimal' || s.style === 'Classic' || s.style === 'Arc');
-        var label = showLabels ? (time ? 'AIM' : 'DISP') : '';
+        var label = s.minimalLabels ? (time ? 'AIM' : 'DISP') : '';
         var labelSize = Math.max(8, Math.round(size * 0.45));
         var labelFont = '600 ' + labelSize + 'px sans-serif';
         var metrics = measure(ctx, value, font, size);

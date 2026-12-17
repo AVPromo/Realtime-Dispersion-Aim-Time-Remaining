@@ -2434,7 +2434,8 @@ def make_stepper(title, variable_name, default_value, minimum, maximum, step, to
 
 
 # Aslain holds a draft until Apply. Only explicit file/position actions write immediately.
-_HUD_PRESETS = (('Minimal', 24, 'EBF8FF'), ('Classic', 30, 'FFDA88'), ('Arc', 26, '90F4DE'))
+_HUD_PRESETS = (('Minimal', 24, 'EBF8FF'), ('Classic', 30, 'FFDA88'), ('Arc', 26, '90F4DE'),
+                ('Bracket', 26, 'A6D8FF'), ('Ribbon', 24, 'FFE6BB'))
 _PROFILE_VERSION = 1
 
 
@@ -2522,10 +2523,16 @@ class _MenuPreview(object):
                      containerWidth=380, containerHeight=180, align='center', valign='center',
                      source='coui://gui/gameface/mods/caphhhHud/preview.png',
                      label=_TEXT['hud_preview'], labelAlign='center')
-        presets = _actions('hud_presets', [s for s, _, _ in _HUD_PRESETS])
-        for button, (style, size, color) in zip(presets['buttons'], _HUD_PRESETS):
-            button.update(width=76, tooltip='%s · %d · #%s' % (style, size, color))
-        return [image, presets]
+        rows = [image]
+        for key, group in (('hud_presets', _HUD_PRESETS[:3]), ('hud_presets_more', _HUD_PRESETS[3:])):
+            row = _actions('hud_presets', [style for style, _, _ in group])
+            row['varName'] = key
+            if key == 'hud_presets_more':
+                row['text'] = ''
+            for button, (style, size, color) in zip(row['buttons'], group):
+                button.update(width=76, tooltip='%s · %d · #%s' % (style, size, color))
+            rows.append(row)
+        return rows
 
     def refresh(self):
         self.closed()
@@ -2589,7 +2596,7 @@ class _MenuPreview(object):
             return
         self.message = ''
         try:
-            if varName == 'hud_presets':
+            if varName in ('hud_presets', 'hud_presets_more'):
                 for style, size, color in _HUD_PRESETS:
                     if name == style:
                         self._apply(dict(hud_style=style, font_size=size, text_color_hex=color))

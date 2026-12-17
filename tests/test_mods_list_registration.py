@@ -170,9 +170,14 @@ class SettingsProviderTests(unittest.TestCase):
         native.setControlValue(module.MOD_ID, 'minimal_labels', False)
         self.assertFalse(frames[-1]['minimalLabels'])
         self.assertTrue(frames[-1]['showDispersion'] and frames[-1]['showTime'])
+        presets = {button['name']: row['varName'] for row in native.panels[module.MOD_ID]['column1']
+                   for button in row.get('buttons', [])}
+        self.assertEqual(set(presets), set(module.SETTING_OPTIONS['hud_style']))
         for style, size, color in module._HUD_PRESETS:
-            native.button(module.MOD_ID, 'hud_presets', None, style)
+            native.button(module.MOD_ID, presets[style], None, style)
             self.assertEqual((frames[-1]['style'], frames[-1]['size'], frames[-1]['color']), (style, size, '#' + color))
+            self.assertFalse(frames[-1]['minimalLabels'])
+        native.button(module.MOD_ID, presets['Ribbon'], None, 'Ribbon')
         native.setControlValue(module.MOD_ID, 'text_color_hex', '#2143af')
         native.setControlValue(module.MOD_ID, 'font_size', 40)
         self.assertEqual(frames[-1]['size'], 48)
@@ -185,7 +190,8 @@ class SettingsProviderTests(unittest.TestCase):
         self.assertEqual(frames[-1], initial)
         native.callbacks[module.MOD_ID](module.MOD_ID, native.draft)
         module.load_config()
-        self.assertEqual(module.SETTINGS['hud_style'], 'Arc')
+        self.assertEqual(module.SETTINGS['hud_style'], 'Ribbon')
+        self.assertFalse(module.SETTINGS['minimal_labels'])
         self.assertEqual(module.SETTINGS['text_color_hex'], '2143AF')
         self.assertEqual(module.SETTINGS['font_size'], 48)
         self.assertEqual(module.SETTINGS['offset_x_arcade'], 0.15)
