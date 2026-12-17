@@ -68,7 +68,7 @@ Under **Profiles**:
 | `enabled` | bool | The settings panel’s built-in switch shows or hides the HUD. |
 | `disable_dragging` | bool | Lock the HUD position without hiding it. Defaults to `false`. |
 | `hud_style` | string | `Minimal` (default), `Classic`, `Arc`, `Bracket`, `Ribbon`. |
-| `minimal_labels` | bool | Show DISP and AIM in Minimal (default `true`). Turn off to keep just the values and the center-out progress bar. |
+| `minimal_labels` | bool | Show DISP and AIM in Minimal (default `true`). Turning this off keeps the values and the progress bar, which fills from the bottom up. |
 | `hud_layout` / `reverse_order` / `label_gap` | string / bool / number | `Auto`, `Vertical` or `Horizontal`; time first; label gap (0–32 pixels). |
 | `font_family` / `font_weight` | string / int | `Sans`, `Condensed` or `Mono`; 400, 500, 600 or 700. |
 | `split_time` | bool | Use `time_size`, `time_color`, `time_weight` and `time_alpha` independently for the timer. |

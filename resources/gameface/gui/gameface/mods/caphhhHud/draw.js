@@ -76,6 +76,9 @@
                 top = Math.min(top, origin - (measured ? metrics.actualBoundingBoxAscent : 0));
                 bottom = Math.max(bottom, origin + (measured ? metrics.actualBoundingBoxDescent : l.size * 0.75));
             }
+            var overhang = Math.max(1, Math.round(size * 0.08));
+            top -= overhang;
+            bottom += overhang;
         }
         var pad = 6 + Math.ceil(s.outlineWidth + size * 0.12);
         var extra = Math.max(8, size * 0.4);
@@ -151,9 +154,8 @@
                 var radius = w * 2;
                 ctx.arc(0, t - d - radius, radius, Math.PI * 2 / 3, Math.PI * (2 - fraction) / 3, true);
             } else if (s.style === 'Minimal') {
-                var center = (t + b) / 2, extent = (b - t) * fraction / 2;
-                ctx.moveTo(-w - d, center + extent);
-                ctx.lineTo(-w - d, center - extent);
+                ctx.moveTo(-w - d, b);
+                ctx.lineTo(-w - d, b - (b - t) * fraction);
             } else {
                 ctx.moveTo(-w, b + d);
                 ctx.lineTo(w * (2 * fraction - 1), b + d);
