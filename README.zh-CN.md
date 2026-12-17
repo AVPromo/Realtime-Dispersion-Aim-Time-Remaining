@@ -38,7 +38,7 @@ python build.py --distribute
 
 ## 配置说明
 
-Aslain 菜单中的五个外观预设按钮可同时更改样式、字号和文字颜色，并保留标签开关状态。Bracket 使用 26 号淡紫色文字，不显示进度条。Ribbon 使用 24 号奶油白文字，标签不加阴影和描边。
+Aslain 菜单中的五个外观预设按钮可同时更改样式、字号和文字颜色，并保留标签开关状态。Bracket 使用 26 号浅青色文字，不显示进度条。Ribbon 使用 24 号奶油白文字，标签不加阴影和描边。
 
 主 `.wotmod` 已内置适用于 WoT 2.4.2.2 的原生 Gameface HUD。安装前请移除本模组旧版本。战斗 HUD 无需单独安装 OpenWG 加载器。首帧加载期间或视图失败时，优先使用已安装的 GUIFlash，否则使用 `GUI.Text`，两者仅显示数字。客户端日志出现 `Renderer backend=Gameface` 表示新视图已完成首帧绘制。
 

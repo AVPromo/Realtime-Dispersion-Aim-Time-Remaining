@@ -2435,7 +2435,7 @@ def make_stepper(title, variable_name, default_value, minimum, maximum, step, to
 
 # Aslain holds a draft until Apply. Only explicit file/position actions write immediately.
 _HUD_PRESETS = (('Minimal', 24, 'EBF8FF'), ('Classic', 30, 'FFDA88'), ('Arc', 26, '90F4DE'),
-                ('Bracket', 26, 'D9C2FF'), ('Ribbon', 24, 'FFE6BB'))
+                ('Bracket', 26, 'C5F5FF'), ('Ribbon', 24, 'FFE6BB'))
 _PROFILE_VERSION = 1
 
 
@@ -2502,7 +2502,7 @@ def _preview_model():
 
 
 def _actions(key, names, tab=None):
-    buttons = [dict(name=name, text=_TEXT.get(name, name), width=96, height=28) for name in names]
+    buttons = [dict(name=name, text=_TEXT.get(name, name), width=80, height=28) for name in names]
     row = dict(type='Button', varName=key, text=_TEXT[key], buttons=buttons)
     if tab:
         row['tab'] = tab
@@ -2530,7 +2530,7 @@ class _MenuPreview(object):
             if key == 'hud_presets_more':
                 row['text'] = ''
             for button, (style, size, color) in zip(row['buttons'], group):
-                button.update(width=76, tooltip='%s · %d · #%s' % (style, size, color))
+                button.update(width=64, tooltip='%s · %d · #%s' % (style, size, color))
             rows.append(row)
         return image, rows
 
@@ -2692,9 +2692,11 @@ def _appearance_panel(controls):
     slots['varName'] = 'slot_actions'
     reset = _actions('reset_position', ('reset_position',), tab)
     reset['text'] = ''
-    reset['buttons'][0]['width'] = 300
+    reset['buttons'][0]['width'] = 252
+    sniper = _actions('sniper', ('capture', 'load', 'link'), tab)
+    sniper['text'] = ''
     primary.extend([slots, _actions('io', ('export', 'import'), tab)])
-    secondary.extend([_actions('sniper', ('capture', 'load', 'link'), tab), reset,
+    secondary.extend([dict(type='Label', tab=tab, text=_TEXT['sniper']), sniper, reset,
                       dict(type='Label', tab=tab, text=_TEXT['immediate'])])
     # Aslain folds columns 3 and 4 under 1 and 2 in narrow windows.
     return [image, by_key['preview_demo']], appearance, primary, secondary
