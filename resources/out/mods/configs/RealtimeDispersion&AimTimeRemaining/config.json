@@ -22,6 +22,7 @@
     "hud_style": "Minimal",
     "label_gap": 6,
     "line_spacing": 0.02,
+    "minimal_labels": true,
     "moving_color": "FFDA88",
     "offset_x": 0,
     "offset_x_arcade": 0,

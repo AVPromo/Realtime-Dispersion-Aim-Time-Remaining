@@ -3,19 +3,20 @@
 (function () {
     'use strict';
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    var widths = {}, metricKeys = [];
+    var metricsByKey = {}, metricKeys = [];
 
     function measure(ctx, text, font, px) {
         var key = font + ':' + text;
-        if (widths[key]) return widths[key];
+        if (metricsByKey[key]) return metricsByKey[key];
         ctx.font = font;
-        var w = ctx.measureText(text).width;
+        ctx.textBaseline = 'top';
+        var metrics = ctx.measureText(text);
         // Do not cache an unloaded font's estimated metrics.
-        if (!w) return text.length * px * 0.6;
-        if (metricKeys.length === 96) delete widths[metricKeys.shift()];
+        if (!metrics.width) return {width: text.length * px * 0.6};
+        if (metricKeys.length === 96) delete metricsByKey[metricKeys.shift()];
         metricKeys.push(key);
-        widths[key] = w;
-        return w;
+        metricsByKey[key] = metrics;
+        return metrics;
     }
 
     function line(ctx, s, time) {
@@ -26,13 +27,13 @@
         var family = s.font === 'Condensed' ? 'PFDINMax, "Arial Narrow", sans-serif' :
             s.font === 'Mono' ? 'monospace' : 'Warhelios, sans-serif';
         var font = weight + ' ' + size + 'px ' + family;
-        var label = s.style === 'Minimal' ? (time ? 'AIM' : 'DISP') : '';
+        var label = s.style === 'Minimal' && s.minimalLabels ? (time ? 'AIM' : 'DISP') : '';
         var labelSize = Math.max(8, Math.round(size * 0.45));
         var labelFont = '600 ' + labelSize + 'px sans-serif';
-        var valueWidth = measure(ctx, value, font, size);
-        var labelWidth = label ? s.labelGap + measure(ctx, label, labelFont, labelSize) : 0;
+        var metrics = measure(ctx, value, font, size);
+        var labelWidth = label ? s.labelGap + measure(ctx, label, labelFont, labelSize).width : 0;
         return {value: value, font: font, size: size, label: label, labelFont: labelFont,
-            labelSize: labelSize, valueWidth: valueWidth, width: valueWidth + labelWidth,
+            labelSize: labelSize, metrics: metrics, width: metrics.width + labelWidth,
             time: time, alpha: separate ? s.timeAlpha : s.alpha, x: 0, y: 0};
     }
 
@@ -61,6 +62,19 @@
                     a.x = -a.width / 2;
                     b.x = -b.width / 2;
                 }
+            }
+        }
+        if (s.style === 'Minimal' && s.time) {
+            // Match the rounded text origins used by glyph, including unequal row sizes.
+            top = Infinity;
+            bottom = -Infinity;
+            for (var i = 0; i < lines.length; i++) {
+                var l = lines[i], origin = Math.round(l.y - l.size / 2);
+                var metrics = l.metrics;
+                // Older Gameface canvases only expose width.
+                var measured = metrics.actualBoundingBoxDescent + metrics.actualBoundingBoxAscent > 0;
+                top = Math.min(top, origin - (measured ? metrics.actualBoundingBoxAscent : 0));
+                bottom = Math.max(bottom, origin + (measured ? metrics.actualBoundingBoxDescent : l.size * 0.75));
             }
         }
         var pad = 6 + Math.ceil(s.outlineWidth + size * 0.12);
@@ -137,8 +151,9 @@
                 var radius = w * 2;
                 ctx.arc(0, t - d - radius, radius, Math.PI * 2 / 3, Math.PI * (2 - fraction) / 3, true);
             } else if (s.style === 'Minimal') {
-                ctx.moveTo(-w - d, b);
-                ctx.lineTo(-w - d, b - (b - t) * fraction);
+                var center = (t + b) / 2, extent = (b - t) * fraction / 2;
+                ctx.moveTo(-w - d, center + extent);
+                ctx.lineTo(-w - d, center - extent);
             } else {
                 ctx.moveTo(-w, b + d);
                 ctx.lineTo(w * (2 * fraction - 1), b + d);
@@ -179,7 +194,7 @@
         for (var i = 0; i < g.lines.length; i++) {
             var l = g.lines[i], opacity = l.alpha * v.opacity;
             glyph(ctx, s, l.value, l.font, l.size, l.x, l.y, l.time ? v.time : v.color, opacity, s.outlineWidth);
-            if (l.label) glyph(ctx, s, l.label, l.labelFont, l.labelSize, l.x + l.valueWidth + s.labelGap,
+            if (l.label) glyph(ctx, s, l.label, l.labelFont, l.labelSize, l.x + l.metrics.width + s.labelGap,
                 l.y, v.accent, opacity, Math.min(2, s.outlineWidth));
         }
         ctx.restore();

@@ -36,7 +36,7 @@ Artifacts land in **`release/`** (`.wotmod` and, with `--distribute`, the releas
 
 ## Configuration
 
-The main `.wotmod` includes a native Gameface HUD for WoT 2.4.2.1. Remove older copies of this mod before installing. The HUD requires no OpenWG loader. While the first frame loads or if the view fails, it uses GUIFlash when installed, otherwise `GUI.Text`. The legacy renderers show plain numbers. Check `Renderer backend=Gameface` in the client log to confirm the new view has drawn a frame.
+The main `.wotmod` includes a native Gameface HUD for WoT 2.4.2.2. Remove older copies of this mod before installing. The HUD requires no OpenWG loader. While the first frame loads or if the view fails, it uses GUIFlash when installed, otherwise `GUI.Text`. The legacy renderers show plain numbers. Check `Renderer backend=Gameface` in the client log to confirm the new view has drawn a frame.
 
 Open [preview/index.html](preview/index.html) from a local checkout to try the same Canvas drawing code offline. Preview controls use sample data and never change game settings. The indicator fills as the displayed seconds approach zero (`1 / (1 + seconds)`), so it is a visual cue, not a percentage of elapsed time.
 
@@ -68,6 +68,7 @@ Under **Profiles**:
 | `enabled` | bool | The settings panel’s built-in switch shows or hides the HUD. |
 | `disable_dragging` | bool | Lock the HUD position without hiding it. Defaults to `false`. |
 | `hud_style` | string | `Minimal` (default), `Classic`, `Arc`, `Bracket`, `Ribbon`. |
+| `minimal_labels` | bool | Show DISP and AIM in Minimal (default `true`). Turn off to keep just the values and the center-out progress bar. |
 | `hud_layout` / `reverse_order` / `label_gap` | string / bool / number | `Auto`, `Vertical` or `Horizontal`; time first; label gap (0–32 pixels). |
 | `font_family` / `font_weight` | string / int | `Sans`, `Condensed` or `Mono`; 400, 500, 600 or 700. |
 | `split_time` | bool | Use `time_size`, `time_color`, `time_weight` and `time_alpha` independently for the timer. |

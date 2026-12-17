@@ -166,6 +166,10 @@ class SettingsProviderTests(unittest.TestCase):
         native.onWindowOpened[0]()
         pending.pop()()
         initial = frames[-1]
+        self.assertTrue(initial['minimalLabels'])
+        native.setControlValue(module.MOD_ID, 'minimal_labels', False)
+        self.assertFalse(frames[-1]['minimalLabels'])
+        self.assertTrue(frames[-1]['showDispersion'] and frames[-1]['showTime'])
         for style, size, color in module._HUD_PRESETS:
             native.button(module.MOD_ID, 'hud_presets', None, style)
             self.assertEqual((frames[-1]['style'], frames[-1]['size'], frames[-1]['color']), (style, size, '#' + color))
@@ -318,6 +322,7 @@ class ModsListRegistrationTests(unittest.TestCase):
         module, temp_dir = load_mod_module()
         self.addCleanup(temp_dir.cleanup)
         self.assertIn('temps de visée restant', api.modifications[module.MOD_ID]['description'])
+        self.assertEqual(api.modifications[module.MOD_ID]['name'], 'Dispersion actuelle et temps de visée restant')
 
     def test_missing_mods_list_api_is_ignored(self):
         module, temp_dir = load_mod_module()

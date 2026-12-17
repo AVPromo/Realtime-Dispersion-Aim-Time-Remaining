@@ -4,7 +4,7 @@
 
 World of Tanks 客户端 mod（GPL-3.0），在准星附近实时显示**当前火炮散布**与**剩余缩圈时间（秒）**，支持 Ctrl+左键拖动 HUD、街机/狙击独立偏移、外观配置，集成 ModSettingsAPI 与 ModsListAPI。
 
-- 目标客户端 WoT `2.4.0.0`（`build.json` → `game.version`），mod 版本 `1.1.5`。
+- 发布或部署前读取目标客户端 `version.xml`，将 `build.json` → `game.version` 及安装说明自动同步到实际客户端版本。客户端更新不改变插件版本。
 - 运行时为游戏内嵌 **Python 2.7**；源码同时兼容 Python 3 以便离线测试。
 - 全部逻辑在单个文件，无内部模块拆分。
 

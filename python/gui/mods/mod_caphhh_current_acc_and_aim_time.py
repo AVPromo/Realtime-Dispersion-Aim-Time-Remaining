@@ -372,6 +372,8 @@ _LOCALIZATION = {
 
 _APPEARANCE_LANGUAGES = ('en', 'zh_cn', 'zh_tw', 'ru', 'uk', 'de', 'pl', 'fr', 'cs', 'es')
 _APPEARANCE_LABELS = {
+    'mod_name': 'Realtime Dispersion & Aim Time Remaining|实时散布与剩余缩圈时间|即時擴散與剩餘瞄準時間|Текущий разброс и оставшееся время сведения|Поточний розкид і час до зведення|Aktuelle Streuung und verbleibende Zielzeit|Aktualny rozrzut i czas do skupienia|Dispersion actuelle et temps de visée restant|Aktuální rozptyl a zbývající čas zaměření|Dispersión actual y tiempo de apuntamiento restante',
+    'minimal_labels': 'Minimal: Show DISP / AIM|Minimal：显示 DISP / AIM 标签|Minimal：顯示 DISP / AIM 標籤|Minimal: показывать DISP / AIM|Minimal: показувати DISP / AIM|Minimal: DISP / AIM anzeigen|Minimal: pokaż DISP / AIM|Minimal : afficher DISP / AIM|Minimal: zobrazit DISP / AIM|Minimal: mostrar DISP / AIM',
     'type_tab': 'Typography|文字|文字|Текст|Текст|Schrift|Tekst|Texte|Písmo|Texto',
     'layout_tab': 'Layout|布局|版面|Размещение|Розміщення|Layout|Układ|Disposition|Rozvržení|Diseño',
     'color_tab': 'Colors|配色|配色|Цвета|Кольори|Farben|Kolory|Couleurs|Barvy|Colores',
@@ -680,7 +682,7 @@ def _drag_debug_log(message, force=False):
 
 
 MOD_ID = 'caphhh.realtimeDispersionAimTimeRemaining'
-MOD_NAME = 'Realtime Dispersion & Aim Time Remaining'
+MOD_NAME = _LOCALIZATION['en']['mod_name']
 MOD_VERSION = '2.0.0'
 CONFIG_FOLDER_NAME = 'RealtimeDispersion&AimTimeRemaining'
 CONFIG_RELATIVE_PATH = os.path.join('mods', 'configs', CONFIG_FOLDER_NAME, 'config.json')
@@ -706,6 +708,7 @@ DEFAULT_SETTINGS = {
     'debug_drag_logging': False,
     'font_size': 24.0,
     'hud_style': 'Minimal',
+    'minimal_labels': True,
     'font_family': 'Sans',
     'font_weight': 600,
     'split_time': False,
@@ -885,7 +888,8 @@ def _hex_string_to_rgb_three(value):
     return None
 
 
-_APPEARANCE_FLAGS = ('split_time', 'show_seconds', 'show_meters', 'animations', 'state_colors', 'reverse_order')
+_APPEARANCE_FLAGS = ('split_time', 'show_seconds', 'show_meters', 'animations', 'state_colors', 'reverse_order',
+                     'minimal_labels')
 _APPEARANCE_COLORS = ('time_color', 'outline_color', 'ready_color', 'moving_color', 'accent_color')
 _APPEARANCE_OPTIONS = ('hud_style', 'font_family', 'font_weight', 'time_weight', 'hud_layout')
 _APPEARANCE_SLIDERS = {'time_alpha': 1, 'outline_width': 8, 'outline_alpha': 1, 'label_gap': 32}
@@ -1538,6 +1542,7 @@ def _canvas_settings(s):
                 shadowAlpha=s['text_shadow_alpha'], font=s['font_family'], weight=s['font_weight'],
                 outline='#' + s['outline_color'], outlineWidth=s['outline_width'], outlineAlpha=s['outline_alpha'],
                 layout=s['hud_layout'], reverse=s['reverse_order'], labelGap=s['label_gap'],
+                minimalLabels=s['minimal_labels'],
                 animations=s['animations'], stateColors=s['state_colors'], readyColor='#' + s['ready_color'],
                 movingColor='#' + s['moving_color'], accent='#' + s['accent_color'], split=s['split_time'],
                 timeSize=s['time_size'], timeColor='#' + s['time_color'], timeWeight=s['time_weight'],
@@ -2654,7 +2659,7 @@ def _appearance_panel(controls):
                            value=_find_option_index(options, SETTINGS[key]))
     by_key['text_color_hex']['presets'] = [color for _, _, color in _HUD_PRESETS]
     left = _MENU_PREVIEW.controls()
-    left.extend(by_key[key] for key in ('hud_style', 'font_size', 'text_color_hex', 'preview_demo'))
+    left.extend(by_key[key] for key in ('hud_style', 'minimal_labels', 'font_size', 'text_color_hex', 'preview_demo'))
     right = []
     for section, keys in (
             ('general_tab', ('show_dispersion', 'show_aim_time', 'animations', 'disable_dragging',
@@ -2685,7 +2690,7 @@ def _appearance_panel(controls):
 
 def build_settings_template():
     controls = []
-    for key in ('disable_dragging', 'show_dispersion', 'show_aim_time', 'debug_aim_logging', 'debug_drag_logging'):
+    for key in ('disable_dragging', 'show_dispersion', 'show_aim_time', 'minimal_labels', 'debug_aim_logging', 'debug_drag_logging'):
         controls.append(make_checkbox(_TEXT[key], key, SETTINGS[key]))
     for key in ('hud_style', 'font_size', 'font_name', 'decimal_dispersion', 'decimal_aim_time', 'line_spacing', 'display_update_interval'):
         controls.append(make_option_dropdown(_TEXT[key], key, SETTINGS[key]))
@@ -2706,7 +2711,7 @@ def build_settings_template():
     filtered_controls = [control for control in controls if control is not None]
     mid = (len(filtered_controls) + 1) // 2
     template = {
-        'modDisplayName': MOD_NAME,
+        'modDisplayName': _TEXT['mod_name'],
         'enabled': SETTINGS['enabled'],
         'column1': filtered_controls[:mid],
         'column2': filtered_controls[mid:],
@@ -2857,7 +2862,7 @@ def register_mods_list():
     try:
         g_modsListApi.addModification(
             id=MOD_ID,
-            name=MOD_NAME,
+            name=_TEXT['mod_name'],
             description=_TEXT['mod_desc'],
             icon='',
             enabled=True,

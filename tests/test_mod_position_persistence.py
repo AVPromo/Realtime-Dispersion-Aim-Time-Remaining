@@ -239,13 +239,14 @@ class LocalizationTests(unittest.TestCase):
                 self.assertTrue(controls['display_update_interval']['text'])
 
     def test_chinese_script_and_region_select_settings_and_hud_units(self):
-        for locales, title, shadow in (
-                (('zh', 'zh_CN', 'zh-SG', 'zh-Hans-HK'), '锁定文字位置', '隐藏阴影'),
-                (('zh_TW', 'zh-HK', 'zh_MO', 'zh-Hant-CN'), '鎖定文字位置', '隱藏陰影')):
+        for locales, title, shadow, name in (
+                (('zh', 'zh_CN', 'zh-SG', 'zh-Hans-HK'), '锁定文字位置', '隐藏阴影', '实时散布与剩余缩圈时间'),
+                (('zh_TW', 'zh-HK', 'zh_MO', 'zh-Hant-CN'), '鎖定文字位置', '隱藏陰影', '即時擴散與剩餘瞄準時間')):
             for locale in locales:
                 with self.subTest(locale=locale):
                     module = self.load_for_language(locale)
                     template = module.build_settings_template()
+                    self.assertEqual(template['modDisplayName'], name)
                     controls = {c['varName']: c for c in template['column1'] + template['column2']}
                     self.assertEqual(controls['disable_dragging']['text'], title)
                     self.assertIn(shadow, controls['text_shadow_alpha']['tooltip'])

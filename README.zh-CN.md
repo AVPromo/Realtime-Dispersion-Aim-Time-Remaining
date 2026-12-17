@@ -38,7 +38,7 @@ python build.py --distribute
 
 ## 配置说明
 
-主 `.wotmod` 已内置适用于 WoT 2.4.2.1 的原生 Gameface HUD。安装前请移除本模组旧版本。战斗 HUD 无需单独安装 OpenWG 加载器。首帧加载期间或视图失败时，优先使用已安装的 GUIFlash，否则使用 `GUI.Text`，两者仅显示数字。客户端日志出现 `Renderer backend=Gameface` 表示新视图已完成首帧绘制。
+主 `.wotmod` 已内置适用于 WoT 2.4.2.2 的原生 Gameface HUD。安装前请移除本模组旧版本。战斗 HUD 无需单独安装 OpenWG 加载器。首帧加载期间或视图失败时，优先使用已安装的 GUIFlash，否则使用 `GUI.Text`，两者仅显示数字。客户端日志出现 `Renderer backend=Gameface` 表示新视图已完成首帧绘制。
 
 下载源码后，用浏览器打开 [preview/index.html](preview/index.html) 可离线预览同一套 Canvas 绘制效果。预览使用示例数据，不修改游戏设置。指示条按 `1 / (1 + 剩余秒数)` 填充，秒数归零时填满，不代表已用时间百分比。
 
@@ -70,6 +70,7 @@ HUD 默认位于屏幕正中。战斗中按住 **Ctrl**，用鼠标左键拖动�
 | `enabled` | bool | 通过设置面板内置总开关显示或隐藏 HUD。 |
 | `disable_dragging` | bool | 锁定 HUD 位置，文字仍正常显示。默认为 `false`。 |
 | `hud_style` | string | `Minimal`（默认）、`Classic`、`Arc`、`Bracket`、`Ribbon`。 |
+| `minimal_labels` | bool | Minimal 样式下显示 DISP 和 AIM 标签（默认 `true`）。关闭后保留数值和从中线向上下延伸的进度条。 |
 | `hud_layout` / `reverse_order` / `label_gap` | string / bool / number | `Auto`、`Vertical`、`Horizontal`；时间优先；标签间距（0–32 像素）。 |
 | `font_family` / `font_weight` | string / int | `Sans`、`Condensed`、`Mono`；400、500、600 或 700。 |
 | `split_time` | bool | 为时间文字独立使用 `time_size`、`time_color`、`time_weight`、`time_alpha`。 |
