@@ -373,7 +373,7 @@ _LOCALIZATION = {
 _APPEARANCE_LANGUAGES = ('en', 'zh_cn', 'zh_tw', 'ru', 'uk', 'de', 'pl', 'fr', 'cs', 'es')
 _APPEARANCE_LABELS = {
     'mod_name': 'Realtime Dispersion & Aim Time Remaining|实时散布与剩余缩圈时间|即時擴散與剩餘瞄準時間|Текущий разброс и оставшееся время сведения|Поточний розкид і час до зведення|Aktuelle Streuung und verbleibende Zielzeit|Aktualny rozrzut i czas do skupienia|Dispersion actuelle et temps de visée restant|Aktuální rozptyl a zbývající čas zaměření|Dispersión actual y tiempo de apuntamiento restante',
-    'minimal_labels': 'Minimal: Show DISP / AIM|Minimal：显示 DISP / AIM 标签|Minimal：顯示 DISP / AIM 標籤|Minimal: показывать DISP / AIM|Minimal: показувати DISP / AIM|Minimal: DISP / AIM anzeigen|Minimal: pokaż DISP / AIM|Minimal : afficher DISP / AIM|Minimal: zobrazit DISP / AIM|Minimal: mostrar DISP / AIM',
+    'minimal_labels': 'Show DISP / AIM labels|显示 DISP / AIM 标签|顯示 DISP / AIM 標籤|Показывать подписи DISP / AIM|Показувати підписи DISP / AIM|DISP / AIM anzeigen|Pokaż etykiety DISP / AIM|Afficher les libellés DISP / AIM|Zobrazit popisky DISP / AIM|Mostrar etiquetas DISP / AIM',
     'type_tab': 'Typography|文字|文字|Текст|Текст|Schrift|Tekst|Texte|Písmo|Texto',
     'layout_tab': 'Layout|布局|版面|Размещение|Розміщення|Layout|Układ|Disposition|Rozvržení|Diseño',
     'color_tab': 'Colors|配色|配色|Цвета|Кольори|Farben|Kolory|Couleurs|Barvy|Colores',
