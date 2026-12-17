@@ -6,8 +6,8 @@ __pycache__/
 *.pyo
 
 # Local alpha builds; keep final release packages tracked
-/release/RealtimeDispersion&AimTimeRemaining-*-alpha.*.zip
-/release/caphhh.RealtimeDispersion&AimTimeRemaining-*-alpha.*.wotmod
+/release/**/RealtimeDispersion&AimTimeRemaining-*-alpha.*.zip
+/release/**/caphhh.RealtimeDispersion&AimTimeRemaining-*-alpha.*.wotmod
 
 # OS
 .DS_Store

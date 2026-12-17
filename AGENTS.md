@@ -32,7 +32,7 @@ python/gui/mods/mod_caphhh_current_acc_and_aim_time.py   # 唯一源码，约 20
 | `tests/` | stdlib `unittest` 测试（2 文件，15 用例） |
 | `resources/out/mods/configs/RealtimeDispersion&AimTimeRemaining/config.json` | 默认配置；`--ingame` 复制到游戏目录 |
 | `resources/in/` | 可选内嵌资源（GUIFlash SWF），仅 `packaging.bundle_guiflash=true` 时打入 |
-| `release/` | 版本化产物 + 3 个随发布 zip 分发的第三方 `.wotmod`（Git 跟踪） |
+|`release/`|仅保留最新版本的 zip 与其中 4 个 `.wotmod`（本体 + 3 个第三方依赖，Git 跟踪）；旧版本 zip 与 `.wotmod` 归入 `release/archive/`|
 | `scripts/` | PowerShell 发布脚本 |
 | `tools/` | 本地工具（便携 Python 2.7、vendor 源码），被 `.gitignore` 忽略，不保证存在 |
 | `build/`、`temp/` | 构建输出/临时目录，已忽略 |
