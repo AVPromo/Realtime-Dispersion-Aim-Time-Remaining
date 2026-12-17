@@ -29,11 +29,15 @@
         var font = weight + ' ' + size + 'px ' + family;
         var label = s.minimalLabels ? (time ? 'AIM' : 'DISP') : '';
         var labelSize = Math.max(8, Math.round(size * 0.45));
-        var labelFont = '600 ' + labelSize + 'px sans-serif';
+        // Keep labels on the HUD's registered typeface at SDF size (>=24px) and downscale via
+        // canvas transform; small bare `sans-serif` fillText triggers a faint tinted quad in Gameface.
+        var labelRenderSize = Math.max(24, labelSize);
+        var labelScale = labelSize / labelRenderSize;
+        var labelFont = '600 ' + labelRenderSize + 'px ' + family;
         var metrics = measure(ctx, value, font, size);
-        var labelWidth = label ? s.labelGap + measure(ctx, label, labelFont, labelSize).width : 0;
+        var labelWidth = label ? s.labelGap + measure(ctx, label, labelFont, labelRenderSize).width * labelScale : 0;
         return {value: value, font: font, size: size, label: label, labelFont: labelFont,
-            labelSize: labelSize, metrics: metrics, width: metrics.width + labelWidth,
+            labelSize: labelSize, labelScale: labelScale, metrics: metrics, width: metrics.width + labelWidth,
             time: time, alpha: separate ? s.timeAlpha : s.alpha, x: 0, y: 0};
     }
 
@@ -203,9 +207,16 @@
         decoration(ctx, s, g, v.accent, v.progress, v.opacity * g.lines[0].alpha);
         for (var i = 0; i < g.lines.length; i++) {
             var l = g.lines[i], opacity = l.alpha * v.opacity;
+            ctx.save();
             glyph(ctx, s, l.value, l.font, l.size, l.x, l.y, l.time ? v.time : v.color, opacity, s.outlineWidth, s.shadow);
-            if (l.label) glyph(ctx, s, l.label, l.labelFont, l.labelSize, l.x + l.metrics.width + s.labelGap,
-                l.y, v.accent, opacity, 0, false);
+            ctx.restore();
+            if (l.label) {
+                ctx.save();
+                ctx.translate(Math.round(l.x + l.metrics.width + s.labelGap), Math.round(l.y - l.labelSize / 2));
+                if (l.labelScale !== 1) ctx.scale(l.labelScale, l.labelScale);
+                glyph(ctx, s, l.label, l.labelFont, 0, 0, 0, v.accent, opacity, 0, false);
+                ctx.restore();
+            }
         }
         ctx.restore();
     }

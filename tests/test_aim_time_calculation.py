@@ -91,6 +91,27 @@ class AimTimeCalculationTests(unittest.TestCase):
         self.addCleanup(temp_dir.cleanup)
         self.module._GET_DUAL_ACCURACY = lambda: None
 
+    def test_gun_with_disabled_legacy_get_counts_down_to_zero(self):
+        class Gun(_FakeGun):
+            def get(self, key, default=None):
+                raise RuntimeError('Legacy access disabled')
+
+        mult = 0.8317843079566956
+        aiming_time = 2.1660869121551514
+        di = [mult, 5.145161, 0.666189, 11.212784, 4.0, aiming_time]
+        avatar = _FakeAvatar(dispersion_info=di)
+        avatar.vehicleTypeDescriptor.gun = Gun(0.0036)
+        self.module.BigWorld = _FakeBigWorld(avatar)
+        ideal = 0.0036 * mult
+        for ratio in (2.0, 1.5, 1.0):
+            remaining = self.module.calculate_aim_time_remaining(
+                avatar, [ideal * ratio, ideal], 0.0, 0)
+            self.assertAlmostEqual(remaining, aiming_time * math.log(ratio))
+
+        args = (7, 0.0, 0.0, 1.0, 1.0) + tuple(di)
+        self.module.hook_update_targeting_info(lambda *_: None, avatar, *args)
+        self.assertAlmostEqual(self.module.AIMING_RUNTIME['ideal_dispersion'], ideal)
+
     def test_stationary_fully_aimed_returns_zero(self):
         base = 0.0036
         mult = 0.85

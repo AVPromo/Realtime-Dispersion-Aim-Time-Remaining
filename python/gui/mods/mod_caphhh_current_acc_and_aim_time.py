@@ -586,16 +586,10 @@ def _caphhh_ideal_dispersion(avatar):
 
 
 def _caphhh_get_value(obj, key):
-    try:
-        if obj is None:
-            return None
-        if hasattr(obj, 'get'):
-            return obj.get(key)
-        if isinstance(obj, dict):
-            return obj.get(key)
-        return getattr(obj, key, None)
-    except Exception:
-        return None
+    # WoT gun descriptors expose attributes but may reject legacy get() calls.
+    if isinstance(obj, dict):
+        return obj.get(key)
+    return getattr(obj, key, None)
 
 
 def _caphhh_compute_aim_time(aiming_time, current_angle, ideal_angle):
